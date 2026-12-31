@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CoachDesk — Attendance &amp; Sparring Tracker</title>
   <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CoachDesk" />
+
+  <!-- Inline SVG App Icon & Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%230f172a'/%3E%3Cpath d='M60 22 L92 34 V60 C92 80 78 94 60 100 C42 94 28 80 28 60 V34 Z' fill='none' stroke='%23e11d48' stroke-width='6' stroke-linejoin='round'/%3E%3Cpath d='M46 60 L56 70 L76 48' fill='none' stroke='%23ffffff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%230f172a'/%3E%3Cpath d='M60 22 L92 34 V60 C92 80 78 94 60 100 C42 94 28 80 28 60 V34 Z' fill='none' stroke='%23e11d48' stroke-width='6' stroke-linejoin='round'/%3E%3Cpath d='M46 60 L56 70 L76 48' fill='none' stroke='%23ffffff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 
   <!-- Typography: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -122,7 +129,6 @@
         <!-- Brand Header -->
         <div class="flex items-center gap-3 px-1">
           <div class="w-11 h-11 rounded-2xl bg-slate-900 dark:bg-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
-            <!-- Inline SVG Emblem: Whistle/Shield + Pulse -->
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               <path d="m9 12 2 2 4-4"/>
@@ -175,9 +181,12 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <button onclick="toggleDarkMode()" class="py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition">🌓 Theme</button>
-          <button onclick="loadDemoData()" class="py-2 px-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white hover:opacity-90 text-xs font-medium transition">✨ Demo Data</button>
+          <button onclick="triggerInstallApp()" class="py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition">📲 App</button>
         </div>
-        <button onclick="confirmResetAll()" class="w-full py-2 px-2.5 rounded-xl border border-rose-300 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs font-medium transition">🗑 Reset All Data</button>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="loadDemoData()" class="py-2 px-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white hover:opacity-90 text-xs font-medium transition">✨ Demo Data</button>
+          <button onclick="confirmResetAll()" class="py-2 px-2.5 rounded-xl border border-rose-300 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs font-medium transition">🗑 Reset All</button>
+        </div>
       </div>
     </aside>
 
@@ -222,8 +231,10 @@
        1. CONSTANTS, CLOUD CONFIG & INITIAL STATE
        ========================================================================= */
     const APP_ID = 'coachdesk-academy-v1';
+    const SESSION_KEY = 'coachdesk_session_v1';
+    const DARK_KEY = 'coachdesk_dark_v1';
 
-    // Connected to your cloud project for automatic saving & cross-device sync
+    // Connected to your Firebase project for automatic saving & cross-device sync
     const CLOUD_CONFIG = {
       apiKey: "AIzaSyByozlOiSKm4kEhYuM6rtB6Q5wlBvv85Hk",
       authDomain: "planner-2027-36c46.firebaseapp.com",
@@ -234,46 +245,47 @@
       measurementId: "G-CFK9B8RK07"
     };
 
-    const LEVELS = ['Beginner', 'Intermediate', 'Advanced', 'Pro / Fighter'];
     const SPARRING_TAGS = ['Footwork', 'Defense', 'Cardio', 'Timing', 'Power', 'Composure', 'Clinch / Guard', 'Needs Conditioning'];
+    const ABSENT_REASONS = ['Sick / Unwell', 'Injury', 'Exam / School', 'Family / Travel', 'Rest / Recovery', 'Uninformed'];
 
     let state = createEmptyState();
     let currentTab = 'rollcall';
     let selectedDate = toISO(new Date());
-    let rollCallFilterLevel = 'All';
+    let rollCallFilterStatus = 'All';
     let rollCallSearch = '';
     let analyticsMode = 'student'; // 'student' | 'overview'
     let selectedStudentId = null;
 
-    // Auth & Cloud Sync runtime state
+    let firebaseEnabled = false;
     let fbAuth = null;
     let fbDb = null;
     let fbModules = null;
     let currentUserUid = null;
     let unsubscribeSnapshot = null;
-    let hasLoadedInitialState = false;
     let authCreateMode = false;
+    let hasLoadedInitialState = false;
     let saveDebounceTimer = null;
+    let deferredInstallPrompt = null;
 
-    // Chart.js instances (destroyed before re-drawing)
     let attendanceChart = null;
     let sparringChart = null;
-    let overviewChart = null;
+    let comparisonChart = null;
 
     function createEmptyState() {
       return {
-        coachProfile: { name: '', email: '' },
-        academyName: 'CoachDesk',
-        darkMode: false,
-        students: [],
-        // records[dateISO][studentId] = { status: 'present'|'absent'|'late', sparring: 1..10|null, tags: [], note: '' }
-        records: {},
+        coach: {
+          name: 'Coach',
+          email: '',
+          academyName: 'CoachDesk'
+        },
+        students: [], // [{ id, name, dob, weightClass, phone, joinedAt }]
+        records: {},  // { 'YYYY-MM-DD': { [studentId]: { status, sparring, tags, note, absentReason } } }
         updatedAt: 0
       };
     }
 
     /* =========================================================================
-       2. UTILITY HELPERS
+       2. DATE, AGE & HELPER UTILITIES
        ========================================================================= */
     function pad2(n) { return String(n).padStart(2, '0'); }
 
@@ -282,18 +294,41 @@
     }
 
     function parseISO(iso) {
-      const [y, m, d] = iso.split('-').map(Number);
-      return new Date(y, m - 1, d);
-    }
-
-    function formatShortDate(iso) {
-      const d = parseISO(iso);
-      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const parts = String(iso || '').split('-').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return new Date(NaN);
+      return new Date(parts[0], parts[1] - 1, parts[2]);
     }
 
     function formatLongDate(iso) {
       const d = parseISO(iso);
+      if (isNaN(d.getTime())) return iso;
       return d.toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' });
+    }
+
+    function formatShortDate(iso) {
+      const d = parseISO(iso);
+      if (isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function calculateAge(dobIso) {
+      if (!dobIso) return null;
+      const dob = parseISO(dobIso);
+      if (isNaN(dob.getTime())) return null;
+      const today = new Date();
+      let age = today.getFullYear() - dob.getFullYear();
+      const m = today.getMonth() - dob.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+      return age >= 0 ? age : null;
+    }
+
+    function formatDobDisplay(dobIso) {
+      if (!dobIso) return '';
+      const d = parseISO(dobIso);
+      if (isNaN(d.getTime())) return '';
+      const formatted = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      const age = calculateAge(dobIso);
+      return age !== null ? `${formatted} (${age} yrs)` : formatted;
     }
 
     function escapeHtml(str) {
@@ -305,11 +340,19 @@
         .replace(/'/g, '&#39;');
     }
 
-    function genId(prefix = 'stu') {
-      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    function genId(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
     }
 
-    function showToast(msg, type = 'info') {
+    function getLocalKeyForEmail(email) {
+      const clean = (email || 'guest').trim().toLowerCase().replace(/[^a-z0-9@._-]/g, '');
+      return `coachdesk_data_${clean}`;
+    }
+
+    /* =========================================================================
+       3. TOAST & MODAL HELPERS (Zero alert() / confirm())
+       ========================================================================= */
+    function showToast(message, type = 'info') {
       const container = document.getElementById('toastContainer');
       if (!container) return;
       const styles = {
@@ -319,7 +362,7 @@
       };
       const el = document.createElement('div');
       el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs font-semibold transition-all duration-200 ${styles[type] || styles.info}`;
-      el.textContent = msg;
+      el.textContent = message;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
@@ -341,37 +384,88 @@
     }
 
     /* =========================================================================
-       3. CLOUD PERSISTENCE, AUTH & ANALYTICS CALCULATIONS
+       4. STATS ENGINE (ATTENDANCE CONSISTENCY & SPARRING PERFORMANCE)
        ========================================================================= */
-    function setSyncStatus(text) {
-      const dEl = document.getElementById('syncStatusPill');
-      const mEl = document.getElementById('mobileSyncStatus');
-      if (dEl) dEl.textContent = text;
-      if (mEl) mEl.textContent = text;
-    }
+    function computeStudentStats(studentId) {
+      const dates = Object.keys(state.records || {}).sort();
+      let totalSessions = 0;
+      let presentCount = 0;
+      let lateCount = 0;
+      let absentCount = 0;
+      let sparSum = 0;
+      let sparCount = 0;
+      let bestSpar = null;
+      const history = [];
 
-    function mergeIncomingState(incoming, fallbackEmail = '', fallbackName = '') {
-      const base = createEmptyState();
+      dates.forEach(dateIso => {
+        const rec = state.records[dateIso]?.[studentId];
+        if (!rec || !rec.status) return;
+
+        totalSessions++;
+        const attended = rec.status === 'present' || rec.status === 'late';
+        if (rec.status === 'present') presentCount++;
+        else if (rec.status === 'late') lateCount++;
+        else if (rec.status === 'absent') absentCount++;
+
+        const score = typeof rec.sparring === 'number' ? rec.sparring : null;
+        if (score !== null) {
+          sparSum += score;
+          sparCount++;
+          if (bestSpar === null || score > bestSpar) bestSpar = score;
+        }
+
+        const runningPct = Math.round(((presentCount + lateCount) / totalSessions) * 100);
+        history.push({
+          date: dateIso,
+          status: rec.status,
+          attended,
+          sparring: score,
+          runningConsistency: runningPct,
+          tags: Array.isArray(rec.tags) ? rec.tags : [],
+          note: rec.note || '',
+          absentReason: rec.absentReason || ''
+        });
+      });
+
+      const attendancePct = totalSessions > 0 ? Math.round(((presentCount + lateCount) / totalSessions) * 100) : 0;
+      const avgSparring = sparCount > 0 ? Number((sparSum / sparCount).toFixed(1)) : null;
+
       return {
-        ...base,
-        ...(incoming || {}),
-        coachProfile: {
-          name: incoming?.coachProfile?.name || fallbackName || (fallbackEmail ? fallbackEmail.split('@')[0] : 'Coach'),
-          email: incoming?.coachProfile?.email || fallbackEmail || ''
-        },
-        academyName: incoming?.academyName || 'CoachDesk',
-        darkMode: Boolean(incoming?.darkMode),
-        students: Array.isArray(incoming?.students) ? incoming.students : [],
-        records: incoming?.records && typeof incoming.records === 'object' ? incoming.records : {},
-        updatedAt: incoming?.updatedAt || Date.now()
+        totalSessions,
+        presentCount,
+        lateCount,
+        absentCount,
+        attendancePct,
+        avgSparring,
+        bestSpar,
+        history
       };
     }
 
-    function updateCoachProfileUI() {
-      const name = state.coachProfile?.name || 'Coach';
-      const email = state.coachProfile?.email || '';
+    function updateAcademySnapshot() {
+      const students = state.students || [];
+      const countEl = document.getElementById('sidebarStudentCount');
+      const avgAttEl = document.getElementById('sidebarAvgAttend');
+      const avgSparEl = document.getElementById('sidebarAvgSpar');
+
+      if (countEl) countEl.textContent = `${students.length} athlete${students.length === 1 ? '' : 's'}`;
+
+      let attSum = 0, attWithData = 0, sparSum = 0, sparWithData = 0;
+      students.forEach(s => {
+        const st = computeStudentStats(s.id);
+        if (st.totalSessions > 0) { attSum += st.attendancePct; attWithData++; }
+        if (st.avgSparring !== null) { sparSum += st.avgSparring; sparWithData++; }
+      });
+
+      if (avgAttEl) avgAttEl.textContent = attWithData > 0 ? `${Math.round(attSum / attWithData)}%` : '0%';
+      if (avgSparEl) avgSparEl.textContent = sparWithData > 0 ? `${(sparSum / sparWithData).toFixed(1)}/10` : '—';
+    }
+
+    function updateCoachHeaderUI() {
+      const name = state.coach?.name || 'Coach';
+      const email = state.coach?.email || '';
+      const academy = state.coach?.academyName || 'CoachDesk';
       const initial = (name.trim()[0] || email.trim()[0] || 'C').toUpperCase();
-      const academy = state.academyName || 'CoachDesk';
 
       const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
       setEl('desktopCoachAvatar', initial);
@@ -380,52 +474,109 @@
       setEl('desktopCoachEmail', email);
       setEl('desktopAcademyName', academy);
       setEl('mobileAcademyName', academy);
-
-      document.documentElement.classList.toggle('dark', Boolean(state.darkMode));
+      document.title = `${academy} — Attendance & Sparring Tracker`;
+      updateAcademySnapshot();
     }
 
-    /**
-     * Automatically saves every change to the signed-in coach's cloud record.
-     */
+    function setSyncStatus(text) {
+      const desktop = document.getElementById('syncStatusPill');
+      const mobile = document.getElementById('mobileSyncStatus');
+      if (desktop) desktop.textContent = text;
+      if (mobile) mobile.textContent = text;
+    }
+
+    /* =========================================================================
+       5. PERSISTENCE (LOCAL CACHE + FIREBASE CLOUD AUTO-SAVE)
+       ========================================================================= */
+    function mergeLoadedState(incoming, fallbackEmail = '', fallbackName = '') {
+      const base = createEmptyState();
+      const email = incoming?.coach?.email || fallbackEmail || '';
+      const name = incoming?.coach?.name || fallbackName || (email ? email.split('@')[0] : 'Coach');
+      return {
+        ...base,
+        ...(incoming || {}),
+        coach: {
+          name,
+          email,
+          academyName: incoming?.coach?.academyName || 'CoachDesk'
+        },
+        students: Array.isArray(incoming?.students) ? incoming.students : [],
+        records: incoming?.records && typeof incoming.records === 'object' ? incoming.records : {},
+        updatedAt: incoming?.updatedAt || Date.now()
+      };
+    }
+
+    function loadLocalStateForEmail(email) {
+      try {
+        const raw = localStorage.getItem(getLocalKeyForEmail(email));
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
     function saveState() {
-      updateSidebarSnapshot();
-      updateCoachProfileUI();
-      if (!hasLoadedInitialState || !fbDb || !fbModules || !currentUserUid) return;
-
+      if (!hasLoadedInitialState) return;
       state.updatedAt = Date.now();
-      setSyncStatus('☁️ Saving...');
-      clearTimeout(saveDebounceTimer);
-      saveDebounceTimer = setTimeout(async () => {
-        if (!currentUserUid) return;
+      const email = state.coach?.email || '';
+      if (email) {
         try {
-          const ref = fbModules.doc(fbDb, 'artifacts', APP_ID, 'users', currentUserUid, 'coachdesk', 'state');
-          await fbModules.setDoc(ref, state, { merge: false });
-          setSyncStatus('☁️ All changes saved');
+          localStorage.setItem(getLocalKeyForEmail(email), JSON.stringify(state));
+          localStorage.setItem(SESSION_KEY, JSON.stringify({ email, name: state.coach.name }));
         } catch (err) {
-          console.error('Cloud save error:', err);
-          setSyncStatus('⚠️ Sync issue — retrying');
+          console.warn('Local save error:', err);
         }
-      }, 250);
+      }
+      updateCoachHeaderUI();
+
+      if (firebaseEnabled && fbDb && fbModules && currentUserUid) {
+        setSyncStatus('☁️ Saving...');
+        clearTimeout(saveDebounceTimer);
+        saveDebounceTimer = setTimeout(async () => {
+          try {
+            const ref = fbModules.doc(fbDb, 'artifacts', APP_ID, 'users', currentUserUid, 'academy', 'state');
+            await fbModules.setDoc(ref, state, { merge: false });
+            setSyncStatus('☁️ Saved to cloud');
+          } catch (err) {
+            console.warn('Cloud save failed:', err);
+            setSyncStatus('💾 Saved locally (offline)');
+          }
+        }, 300);
+      } else {
+        setSyncStatus('💾 Saved on this device');
+      }
     }
 
-    async function initCloudSDK() {
-      const [appMod, authMod, fsMod] = await Promise.all([
-        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
-        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
-        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
-      ]);
-      const app = appMod.initializeApp(CLOUD_CONFIG);
-      fbAuth = authMod.getAuth(app);
-      fbDb = fsMod.getFirestore(app);
-      fbModules = { ...authMod, ...fsMod };
+    async function initFirebase() {
+      if (!CLOUD_CONFIG || !CLOUD_CONFIG.apiKey || !CLOUD_CONFIG.projectId) {
+        firebaseEnabled = false;
+        return false;
+      }
+      try {
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+        ]);
+        const app = appMod.initializeApp(CLOUD_CONFIG);
+        fbAuth = authMod.getAuth(app);
+        fbDb = fsMod.getFirestore(app);
+        fbModules = { ...authMod, ...fsMod };
+        firebaseEnabled = true;
+        return true;
+      } catch (err) {
+        console.warn('Firebase unavailable, falling back to local storage:', err);
+        firebaseEnabled = false;
+        return false;
+      }
     }
 
-    async function attachCoachSession(user, fallbackName = '') {
-      if (!user) return;
+    async function attachCloudSession(user, fallbackName = '') {
       currentUserUid = user.uid;
       const email = user.email || '';
+      const localCached = loadLocalStateForEmail(email);
       hasLoadedInitialState = false;
-      setSyncStatus('☁️ Loading your roster...');
+      setSyncStatus('☁️ Syncing...');
 
       if (unsubscribeSnapshot) {
         unsubscribeSnapshot();
@@ -433,54 +584,53 @@
       }
 
       try {
-        const ref = fbModules.doc(fbDb, 'artifacts', APP_ID, 'users', user.uid, 'coachdesk', 'state');
+        const ref = fbModules.doc(fbDb, 'artifacts', APP_ID, 'users', user.uid, 'academy', 'state');
         const snap = await fbModules.getDoc(ref);
 
         if (snap.exists()) {
-          state = mergeIncomingState(snap.data(), email, fallbackName || user.displayName || '');
+          state = mergeLoadedState(snap.data(), email, fallbackName || user.displayName || '');
+          localStorage.setItem(getLocalKeyForEmail(email), JSON.stringify(state));
+        } else if (localCached) {
+          state = mergeLoadedState(localCached, email, fallbackName || user.displayName || '');
+          await fbModules.setDoc(ref, state);
         } else {
-          state = mergeIncomingState(null, email, fallbackName || user.displayName || '');
+          state = mergeLoadedState(null, email, fallbackName || user.displayName || '');
           await fbModules.setDoc(ref, state);
         }
 
-        if (state.students.length && !selectedStudentId) {
-          selectedStudentId = state.students[0].id;
-        }
-
+        if (!selectedStudentId && state.students.length) selectedStudentId = state.students[0].id;
         hasLoadedInitialState = true;
-        setSyncStatus('☁️ All changes saved');
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ email, name: state.coach.name }));
+        setSyncStatus('☁️ Saved to cloud');
         showAppShell();
 
-        // Real-time sync listener for updates from another device
-        unsubscribeSnapshot = fbModules.onSnapshot(
-          ref,
-          (docSnap) => {
-            if (!docSnap.exists()) return;
-            const incoming = docSnap.data();
-            if (incoming && incoming.updatedAt && incoming.updatedAt > (state.updatedAt || 0)) {
-              state = mergeIncomingState(incoming, email, state.coachProfile.name);
-              if (state.students.length && !state.students.some(s => s.id === selectedStudentId)) {
-                selectedStudentId = state.students[0].id;
-              }
-              updateCoachProfileUI();
-              renderCurrentTab();
-              setSyncStatus('☁️ Synced from another device');
+        unsubscribeSnapshot = fbModules.onSnapshot(ref, (docSnap) => {
+          if (!docSnap.exists()) return;
+          const incoming = docSnap.data();
+          if (incoming && incoming.updatedAt && incoming.updatedAt > (state.updatedAt || 0)) {
+            state = mergeLoadedState(incoming, email, state.coach.name);
+            localStorage.setItem(getLocalKeyForEmail(email), JSON.stringify(state));
+            if (!state.students.some(s => s.id === selectedStudentId)) {
+              selectedStudentId = state.students[0]?.id || null;
             }
-          },
-          (err) => {
-            console.error('Realtime sync listener error:', err);
-            setSyncStatus('⚠️ Offline — reconnect to sync');
+            updateCoachHeaderUI();
+            renderCurrentTab();
+            setSyncStatus('☁️ Synced from another device');
           }
-        );
+        });
       } catch (err) {
-        console.error('Failed to load coach data:', err);
-        state = mergeIncomingState(null, email, fallbackName || user.displayName || '');
+        console.warn('Cloud load error, using local cache:', err);
+        state = mergeLoadedState(localCached, email, fallbackName || user.displayName || '');
+        if (!selectedStudentId && state.students.length) selectedStudentId = state.students[0].id;
         hasLoadedInitialState = true;
-        setSyncStatus('⚠️ Could not reach cloud');
+        setSyncStatus('💾 Saved locally (offline)');
         showAppShell();
       }
     }
 
+    /* =========================================================================
+       6. AUTHENTICATION & COACH PROFILE
+       ========================================================================= */
     function toggleAuthMode() {
       authCreateMode = !authCreateMode;
       const nameWrap = document.getElementById('authNameWrap');
@@ -503,87 +653,85 @@
       const email = (document.getElementById('authEmailInput')?.value || '').trim().toLowerCase();
       const password = document.getElementById('authPasswordInput')?.value || '';
 
-      if (!email || password.length < 6) {
-        showToast('Enter a valid email and a password (6+ chars).', 'error');
+      if (!email || !email.includes('@')) {
+        showToast('Enter a valid Email ID.', 'error');
         return;
       }
 
-      const btn = document.getElementById('authSubmitBtn');
-      if (btn) btn.disabled = true;
+      const submitBtn = document.getElementById('authSubmitBtn');
+      if (submitBtn) submitBtn.disabled = true;
 
       try {
-        if (authCreateMode) {
-          const cred = await fbModules.createUserWithEmailAndPassword(fbAuth, email, password);
-          if (name && fbModules.updateProfile) {
-            try { await fbModules.updateProfile(cred.user, { displayName: name }); } catch (_) {}
+        if (firebaseEnabled && fbAuth && fbModules) {
+          if (password.length < 6) {
+            showToast('Password must be at least 6 characters.', 'error');
+            return;
           }
-          showToast('Coach account created!', 'success');
-          await attachCoachSession(cred.user, name);
+          if (authCreateMode) {
+            const cred = await fbModules.createUserWithEmailAndPassword(fbAuth, email, password);
+            if (name && fbModules.updateProfile) {
+              try { await fbModules.updateProfile(cred.user, { displayName: name }); } catch (_) {}
+            }
+            showToast('Coach account created!', 'success');
+            await attachCloudSession(cred.user, name);
+          } else {
+            const cred = await fbModules.signInWithEmailAndPassword(fbAuth, email, password);
+            showToast('Signed in!', 'success');
+            await attachCloudSession(cred.user, name);
+          }
         } else {
-          const cred = await fbModules.signInWithEmailAndPassword(fbAuth, email, password);
-          showToast('Signed in! Loading saved data...', 'success');
-          await attachCoachSession(cred.user, name);
+          const cached = loadLocalStateForEmail(email);
+          state = mergeLoadedState(cached, email, name);
+          if (!selectedStudentId && state.students.length) selectedStudentId = state.students[0].id;
+          hasLoadedInitialState = true;
+          saveState();
+          showAppShell();
+          showToast('Signed in (offline mode)!', 'success');
         }
       } catch (err) {
         const code = err?.code || '';
         let msg = 'Sign-in failed. Check your email & password.';
-        if (code === 'auth/email-already-in-use') msg = 'This email already has an account—switch to Sign In.';
+        if (code === 'auth/email-already-in-use') msg = 'This email already has an account. Switch to Sign In.';
         else if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') msg = 'Incorrect email or password (or click "New coach? Create an account").';
         else if (code === 'auth/weak-password') msg = 'Password must be at least 6 characters.';
         showToast(msg, 'error');
       } finally {
-        if (btn) btn.disabled = false;
+        if (submitBtn) submitBtn.disabled = false;
       }
     }
 
     async function signOutCoach() {
       closeModal();
-      if (unsubscribeSnapshot) {
-        unsubscribeSnapshot();
-        unsubscribeSnapshot = null;
-      }
+      if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
       hasLoadedInitialState = false;
       currentUserUid = null;
-      state = createEmptyState();
-      selectedStudentId = null;
-      if (fbAuth && fbModules) {
+      localStorage.removeItem(SESSION_KEY);
+      if (firebaseEnabled && fbAuth && fbModules) {
         try { await fbModules.signOut(fbAuth); } catch (_) {}
       }
       showAuthScreen();
       showToast('Signed out.', 'info');
     }
 
-    function showAuthScreen() {
-      document.getElementById('appShell')?.classList.add('hidden');
-      document.getElementById('authScreen')?.classList.remove('hidden');
-    }
-
-    function showAppShell() {
-      document.getElementById('authScreen')?.classList.add('hidden');
-      document.getElementById('appShell')?.classList.remove('hidden');
-      updateCoachProfileUI();
-      switchTab(currentTab);
-    }
-
     function openCoachProfileModal() {
       openModal(`
         <div class="space-y-4">
           <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-            <h2 class="text-lg font-bold">Coach Profile &amp; Sync</h2>
+            <h2 class="text-lg font-bold">Coach Profile &amp; Academy</h2>
             <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg">✕</button>
           </div>
           <form onsubmit="saveCoachProfile(event)" class="space-y-3 text-xs">
             <div>
-              <label class="block font-semibold text-slate-500 mb-1">Coach Name</label>
-              <input id="coachProfName" type="text" value="${escapeHtml(state.coachProfile?.name || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm" />
+              <label class="block font-semibold text-slate-500 mb-1">Academy / Gym Name</label>
+              <input id="profAcademyInput" type="text" value="${escapeHtml(state.coach?.academyName || 'CoachDesk')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm" />
             </div>
             <div>
-              <label class="block font-semibold text-slate-500 mb-1">Academy / Gym Name</label>
-              <input id="coachAcademyName" type="text" value="${escapeHtml(state.academyName || 'CoachDesk')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm" />
+              <label class="block font-semibold text-slate-500 mb-1">Coach Name</label>
+              <input id="profCoachNameInput" type="text" value="${escapeHtml(state.coach?.name || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm" />
             </div>
             <div>
               <label class="block font-semibold text-slate-500 mb-1">Signed-In Email</label>
-              <input type="email" value="${escapeHtml(state.coachProfile?.email || '')}" disabled class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-sm opacity-75" />
+              <input type="email" disabled value="${escapeHtml(state.coach?.email || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-sm opacity-75" />
             </div>
             <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-rose-600 text-white font-semibold hover:opacity-90 transition">Save Profile</button>
           </form>
@@ -596,115 +744,37 @@
 
     function saveCoachProfile(e) {
       e.preventDefault();
-      const name = (document.getElementById('coachProfName')?.value || '').trim();
-      const academy = (document.getElementById('coachAcademyName')?.value || '').trim();
-      if (name) state.coachProfile.name = name;
-      if (academy) state.academyName = academy;
+      state.coach.academyName = (document.getElementById('profAcademyInput')?.value || '').trim() || 'CoachDesk';
+      state.coach.name = (document.getElementById('profCoachNameInput')?.value || '').trim() || 'Coach';
       saveState();
       closeModal();
-      showToast('Coach profile saved!', 'success');
+      showToast('Profile saved!', 'success');
     }
 
-    /**
-     * Computes attendance consistency and sparring performance metrics for a single student.
-     */
-    function computeStudentStats(studentId) {
-      const dates = Object.keys(state.records || {}).sort();
-      let totalLogged = 0;
-      let presentCount = 0;
-      let lateCount = 0;
-      let absentCount = 0;
-      let sparringSum = 0;
-      let sparringCount = 0;
-      let bestSparring = 0;
-      let currentStreak = 0;
-
-      const history = [];
-
-      dates.forEach(dateIso => {
-        const rec = state.records[dateIso]?.[studentId];
-        if (!rec || !rec.status) return;
-
-        totalLogged++;
-        const attended = rec.status === 'present' || rec.status === 'late';
-        if (rec.status === 'present') presentCount++;
-        else if (rec.status === 'late') lateCount++;
-        else if (rec.status === 'absent') absentCount++;
-
-        if (attended) currentStreak++;
-        else currentStreak = 0;
-
-        const score = typeof rec.sparring === 'number' && rec.sparring >= 1 && rec.sparring <= 10 ? rec.sparring : null;
-        if (score !== null) {
-          sparringSum += score;
-          sparringCount++;
-          if (score > bestSparring) bestSparring = score;
-        }
-
-        // Running cumulative attendance consistency % at this date
-        const runningPct = Math.round(((presentCount + lateCount) / totalLogged) * 100);
-
-        history.push({
-          date: dateIso,
-          status: rec.status,
-          attended,
-          sparring: score,
-          runningConsistency: runningPct,
-          tags: Array.isArray(rec.tags) ? rec.tags : [],
-          note: rec.note || ''
-        });
-      });
-
-      const attendancePct = totalLogged > 0 ? Math.round(((presentCount + lateCount) / totalLogged) * 100) : 0;
-      const avgSparring = sparringCount > 0 ? Number((sparringSum / sparringCount).toFixed(1)) : null;
-
-      return {
-        totalLogged,
-        presentCount,
-        lateCount,
-        absentCount,
-        attendancePct,
-        avgSparring,
-        sparringCount,
-        bestSparring,
-        currentStreak,
-        history
-      };
+    function showAuthScreen() {
+      document.getElementById('appShell')?.classList.add('hidden');
+      document.getElementById('authScreen')?.classList.remove('hidden');
     }
 
-    function updateSidebarSnapshot() {
-      const countEl = document.getElementById('sidebarStudentCount');
-      const attendEl = document.getElementById('sidebarAvgAttend');
-      const sparEl = document.getElementById('sidebarAvgSpar');
-
-      const n = state.students.length;
-      if (countEl) countEl.textContent = `${n} ${n === 1 ? 'student' : 'students'}`;
-
-      if (!n) {
-        if (attendEl) attendEl.textContent = '0%';
-        if (sparEl) sparEl.textContent = '—';
-        return;
-      }
-
-      let attendSum = 0, attendWithData = 0;
-      let sparSum = 0, sparWithData = 0;
-      state.students.forEach(s => {
-        const st = computeStudentStats(s.id);
-        if (st.totalLogged > 0) { attendSum += st.attendancePct; attendWithData++; }
-        if (st.avgSparring !== null) { sparSum += st.avgSparring; sparWithData++; }
-      });
-
-      if (attendEl) attendEl.textContent = attendWithData ? `${Math.round(attendSum / attendWithData)}%` : '0%';
-      if (sparEl) sparEl.textContent = sparWithData ? `${(sparSum / sparWithData).toFixed(1)}/10` : '—';
+    function showAppShell() {
+      document.getElementById('authScreen')?.classList.add('hidden');
+      document.getElementById('appShell')?.classList.remove('hidden');
+      updateCoachHeaderUI();
+      switchTab(currentTab);
     }
 
     /* =========================================================================
-       4. THEME & NAVIGATION
+       7. THEME & NAVIGATION
        ========================================================================= */
+    function applyDarkModeFromStorage() {
+      const isDark = localStorage.getItem(DARK_KEY) === '1';
+      document.documentElement.classList.toggle('dark', isDark);
+    }
+
     function toggleDarkMode() {
-      state.darkMode = !state.darkMode;
-      document.documentElement.classList.toggle('dark', Boolean(state.darkMode));
-      saveState();
+      const isDark = !document.documentElement.classList.contains('dark');
+      document.documentElement.classList.toggle('dark', isDark);
+      localStorage.setItem(DARK_KEY, isDark ? '1' : '0');
       if (currentTab === 'analytics') renderCurrentTab();
     }
 
@@ -732,19 +802,18 @@
     function destroyCharts() {
       if (attendanceChart) { attendanceChart.destroy(); attendanceChart = null; }
       if (sparringChart) { sparringChart.destroy(); sparringChart = null; }
-      if (overviewChart) { overviewChart.destroy(); overviewChart = null; }
+      if (comparisonChart) { comparisonChart.destroy(); comparisonChart = null; }
     }
 
     function renderCurrentTab() {
       destroyCharts();
-      updateSidebarSnapshot();
       if (currentTab === 'rollcall') renderRollCallView();
       else if (currentTab === 'students') renderStudentsView();
       else if (currentTab === 'analytics') renderAnalyticsView();
     }
 
     /* =========================================================================
-       5. TAB 1: DAILY ROLL CALL (ATTENDANCE + SPARRING 1–10)
+       8. TAB 1 — DAILY ROLL CALL (ATTENDANCE, ABSENT REASON & SPARRING 1–10)
        ========================================================================= */
     function changeRollCallDate(iso) {
       if (!iso) return;
@@ -759,8 +828,8 @@
       renderRollCallView();
     }
 
-    function setRollCallFilterLevel(lvl) {
-      rollCallFilterLevel = lvl;
+    function setRollCallFilterStatus(status) {
+      rollCallFilterStatus = status;
       renderRollCallView();
     }
 
@@ -772,25 +841,98 @@
     function ensureDayRecord(dateIso, studentId) {
       if (!state.records[dateIso]) state.records[dateIso] = {};
       if (!state.records[dateIso][studentId]) {
-        state.records[dateIso][studentId] = { status: '', sparring: null, tags: [], note: '' };
+        state.records[dateIso][studentId] = { status: '', sparring: null, tags: [], note: '', absentReason: '' };
       }
       return state.records[dateIso][studentId];
     }
 
     function setAttendanceStatus(studentId, status) {
       const rec = ensureDayRecord(selectedDate, studentId);
-      rec.status = rec.status === status ? '' : status;
-      if (rec.status === 'absent') {
-        rec.sparring = null; // Clear sparring score if marked absent
+      const nextStatus = rec.status === status ? '' : status;
+      rec.status = nextStatus;
+
+      if (nextStatus === 'absent') {
+        rec.sparring = null;
+        saveState();
+        renderRollCallView();
+        openAbsentReasonModal(studentId);
+        return;
+      } else {
+        rec.absentReason = '';
       }
+
       saveState();
       renderRollCallView();
     }
 
+    function openAbsentReasonModal(studentId) {
+      const stu = state.students.find(s => s.id === studentId);
+      if (!stu) return;
+      const rec = ensureDayRecord(selectedDate, studentId);
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div>
+              <h2 class="text-lg font-bold text-rose-600 dark:text-rose-400">Absent Reason — ${escapeHtml(stu.name)}</h2>
+              <p class="text-xs text-slate-500">${formatLongDate(selectedDate)}</p>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg">✕</button>
+          </div>
+
+          <form onsubmit="saveAbsentReason(event, '${studentId}')" class="space-y-3.5">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 mb-2">Quick Select Reason</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${ABSENT_REASONS.map(reason => `
+                  <button type="button" onclick="selectQuickAbsentReason('${escapeHtml(reason)}')" class="px-2.5 py-1 rounded-full text-xs border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-rose-500 hover:text-rose-600 dark:hover:text-rose-400 transition">
+                    ${escapeHtml(reason)}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Reason for Absence</label>
+              <input id="absentReasonInput" type="text" value="${escapeHtml(rec.absentReason || '')}" placeholder="e.g., Fever, ankle sprain, school exams..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+
+            <div class="flex gap-2 justify-end pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Skip</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold hover:opacity-90">Save Reason</button>
+            </div>
+          </form>
+        </div>
+      `);
+      setTimeout(() => document.getElementById('absentReasonInput')?.focus(), 50);
+    }
+
+    function selectQuickAbsentReason(reason) {
+      const input = document.getElementById('absentReasonInput');
+      if (input) {
+        input.value = reason;
+        input.focus();
+      }
+    }
+
+    function saveAbsentReason(e, studentId) {
+      e.preventDefault();
+      const rec = ensureDayRecord(selectedDate, studentId);
+      rec.status = 'absent';
+      rec.sparring = null;
+      rec.absentReason = (document.getElementById('absentReasonInput')?.value || '').trim();
+      saveState();
+      closeModal();
+      renderRollCallView();
+      showToast('Absent reason saved!', 'info');
+    }
+
     function setSparringScore(studentId, score) {
       const rec = ensureDayRecord(selectedDate, studentId);
-      // Automatically mark Present if coach assigns a sparring score
-      if (!rec.status || rec.status === 'absent') rec.status = 'present';
+      if (!rec.status || rec.status === 'absent') {
+        rec.status = 'present';
+        rec.absentReason = '';
+      }
       rec.sparring = rec.sparring === score ? null : score;
       saveState();
       renderRollCallView();
@@ -802,7 +944,6 @@
         return;
       }
       state.students.forEach(s => {
-        if (rollCallFilterLevel !== 'All' && s.level !== rollCallFilterLevel) return;
         const rec = ensureDayRecord(selectedDate, s.id);
         if (!rec.status) rec.status = 'present';
       });
@@ -814,55 +955,58 @@
     function openSessionNoteModal(studentId) {
       const stu = state.students.find(s => s.id === studentId);
       if (!stu) return;
-      const rec = state.records[selectedDate]?.[studentId] || { status: '', sparring: null, tags: [], note: '' };
+      const rec = ensureDayRecord(selectedDate, studentId);
+      const selectedTags = new Set(rec.tags || []);
 
       openModal(`
         <div class="space-y-4">
           <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
             <div>
-              <h2 class="text-lg font-bold">${escapeHtml(stu.name)} — Session Notes</h2>
+              <h2 class="text-lg font-bold">Sparring Notes — ${escapeHtml(stu.name)}</h2>
               <p class="text-xs text-slate-500">${formatLongDate(selectedDate)}</p>
             </div>
             <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg">✕</button>
           </div>
-
-          <div class="space-y-3">
+          <form onsubmit="saveSessionNote(event, '${studentId}')" class="space-y-4">
             <div>
               <p class="text-xs font-semibold text-slate-500 mb-2">Sparring Focus Tags</p>
-              <div class="flex flex-wrap gap-1.5" id="modalTagWrap">
+              <div class="flex flex-wrap gap-1.5" id="noteTagsWrap">
                 ${SPARRING_TAGS.map(tag => {
-                  const active = (rec.tags || []).includes(tag);
-                  return `<button type="button" data-tag="${escapeHtml(tag)}" onclick="this.classList.toggle('bg-rose-600'); this.classList.toggle('text-white'); this.classList.toggle('border-rose-600'); this.dataset.selected = this.dataset.selected === '1' ? '0' : '1';" data-selected="${active ? '1' : '0'}" class="px-2.5 py-1 rounded-full text-xs border transition ${active ? 'bg-rose-600 text-white border-rose-600' : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">${escapeHtml(tag)}</button>`;
+                  const active = selectedTags.has(tag);
+                  return `
+                    <label class="cursor-pointer">
+                      <input type="checkbox" value="${escapeHtml(tag)}" class="hidden peer" ${active ? 'checked' : ''} />
+                      <span class="inline-block px-2.5 py-1 rounded-full text-xs border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 transition">
+                        ${escapeHtml(tag)}
+                      </span>
+                    </label>
+                  `;
                 }).join('')}
               </div>
             </div>
-
             <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Coach Feedback / Sparring Notes</label>
-              <textarea id="sessionNoteInput" rows="4" placeholder="e.g., Great jab timing, kept guard high in round 3, needs work on lateral exits..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">${escapeHtml(rec.note || '')}</textarea>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Coach Feedback</label>
+              <textarea id="sessionNoteInput" rows="4" placeholder="e.g., Great head movement in round 2, keep hands up on exit..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">${escapeHtml(rec.note || '')}</textarea>
             </div>
-
-            <div class="flex gap-2 justify-end pt-2">
-              <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancel</button>
-              <button onclick="saveSessionNote('${studentId}')" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold hover:opacity-90">Save Feedback</button>
+            <div class="flex gap-2 justify-end">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold hover:opacity-90">Save Note</button>
             </div>
-          </div>
+          </form>
         </div>
       `);
     }
 
-    function saveSessionNote(studentId) {
+    function saveSessionNote(e, studentId) {
+      e.preventDefault();
       const rec = ensureDayRecord(selectedDate, studentId);
-      const tags = [];
-      document.querySelectorAll('#modalTagWrap button').forEach(btn => {
-        if (btn.dataset.selected === '1') tags.push(btn.dataset.tag);
-      });
-      rec.tags = tags;
+      const checked = Array.from(document.querySelectorAll('#noteTagsWrap input:checked')).map(el => el.value);
+      rec.tags = checked;
       rec.note = (document.getElementById('sessionNoteInput')?.value || '').trim();
       saveState();
       closeModal();
       renderRollCallView();
-      showToast('Session feedback saved!', 'success');
+      showToast('Session notes saved!', 'success');
     }
 
     function renderRollCallView() {
@@ -871,12 +1015,13 @@
 
       const dayRecords = state.records[selectedDate] || {};
       const filtered = state.students.filter(s => {
-        const matchLevel = rollCallFilterLevel === 'All' || s.level === rollCallFilterLevel;
+        const rec = dayRecords[s.id];
+        const status = rec?.status || 'unmarked';
+        const matchStatus = rollCallFilterStatus === 'All' || status === rollCallFilterStatus;
         const matchSearch = !rollCallSearch.trim() || s.name.toLowerCase().includes(rollCallSearch.trim().toLowerCase());
-        return matchLevel && matchSearch;
+        return matchStatus && matchSearch;
       });
 
-      // Summary counts for selectedDate
       let presentToday = 0, absentToday = 0, lateToday = 0, sparSum = 0, sparCount = 0;
       state.students.forEach(s => {
         const r = dayRecords[s.id];
@@ -928,9 +1073,12 @@
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2 flex-1">
               <input type="text" value="${escapeHtml(rollCallSearch)}" oninput="setRollCallSearch(this.value)" placeholder="Search student name..." class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-carddark text-xs flex-1 min-w-[180px] focus:outline-none focus:ring-2 focus:ring-rose-500" />
-              <select onchange="setRollCallFilterLevel(this.value)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-carddark text-xs font-medium">
-                <option value="All" ${rollCallFilterLevel === 'All' ? 'selected' : ''}>All Levels</option>
-                ${LEVELS.map(l => `<option value="${l}" ${rollCallFilterLevel === l ? 'selected' : ''}>${l}</option>`).join('')}
+              <select onchange="setRollCallFilterStatus(this.value)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-carddark text-xs font-medium">
+                <option value="All" ${rollCallFilterStatus === 'All' ? 'selected' : ''}>All Students</option>
+                <option value="present" ${rollCallFilterStatus === 'present' ? 'selected' : ''}>Present</option>
+                <option value="late" ${rollCallFilterStatus === 'late' ? 'selected' : ''}>Late</option>
+                <option value="absent" ${rollCallFilterStatus === 'absent' ? 'selected' : ''}>Absent</option>
+                <option value="unmarked" ${rollCallFilterStatus === 'unmarked' ? 'selected' : ''}>Unmarked</option>
               </select>
             </div>
             <div class="flex items-center gap-2">
@@ -954,10 +1102,11 @@
             <div class="space-y-3">
               ${filtered.length === 0 ? `<p class="text-center text-xs text-slate-500 py-8">No students match your filter.</p>` : ''}
               ${filtered.map(stu => {
-                const rec = dayRecords[stu.id] || { status: '', sparring: null, tags: [], note: '' };
+                const rec = dayRecords[stu.id] || { status: '', sparring: null, tags: [], note: '', absentReason: '' };
                 const stats = computeStudentStats(stu.id);
                 const isAbsent = rec.status === 'absent';
                 const initial = (stu.name[0] || 'S').toUpperCase();
+                const age = calculateAge(stu.dob);
 
                 return `
                   <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
@@ -970,7 +1119,7 @@
                         <div class="min-w-0">
                           <div class="flex items-center gap-2 flex-wrap">
                             <h3 class="font-bold text-sm sm:text-base truncate">${escapeHtml(stu.name)}</h3>
-                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">${escapeHtml(stu.level)}</span>
+                            ${stu.dob ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">🎂 ${age !== null ? `${age} yrs` : escapeHtml(stu.dob)}</span>` : ''}
                             ${stu.weightClass ? `<span class="text-[10px] text-slate-400">${escapeHtml(stu.weightClass)}</span>` : ''}
                           </div>
                           <p class="text-[11px] text-slate-500 mt-0.5">
@@ -997,29 +1146,47 @@
                       </div>
                     </div>
 
-                    <!-- Sparring Performance Selector (1 to 10) -->
-                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${isAbsent ? 'opacity-40 pointer-events-none' : ''}">
-                      <div class="flex items-center gap-2">
-                        <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">🥊 Sparring Score (1–10):</span>
-                        <span class="text-xs font-extrabold ${rec.sparring ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'}">${rec.sparring ? `${rec.sparring} / 10` : 'Not rated'}</span>
-                      </div>
-                      <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
-                        ${[1,2,3,4,5,6,7,8,9,10].map(pt => {
-                          const active = rec.sparring === pt;
-                          const colorClass = active
-                            ? (pt >= 8 ? 'bg-emerald-600 text-white border-emerald-600' : pt >= 5 ? 'bg-amber-500 text-white border-amber-500' : 'bg-rose-600 text-white border-rose-600')
-                            : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-rose-400';
-                          return `<button type="button" onclick="setSparringScore('${stu.id}', ${pt})" class="w-full sm:w-8 h-8 rounded-lg border text-xs font-bold transition ${colorClass}">${pt}</button>`;
-                        }).join('')}
-                      </div>
-                    </div>
-
-                    ${(rec.note || (rec.tags && rec.tags.length)) ? `
-                      <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                        ${(rec.tags || []).map(t => `<span class="px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 font-medium">${escapeHtml(t)}</span>`).join('')}
-                        ${rec.note ? `<span class="italic">“${escapeHtml(rec.note)}”</span>` : ''}
+                    ${isAbsent ? `
+                      <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-xs">
+                        <div class="text-rose-700 dark:text-rose-300">
+                          <span class="font-semibold">Absent Reason:</span>
+                          ${rec.absentReason ? escapeHtml(rec.absentReason) : '<span class="italic opacity-75">No reason added yet</span>'}
+                        </div>
+                        <button onclick="openAbsentReasonModal('${stu.id}')" class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:underline">
+                          ${rec.absentReason ? '✎ Edit Reason' : '+ Add Reason'}
+                        </button>
                       </div>
                     ` : ''}
+
+                    <!-- Sparring Performance Selector (1 to 10) -->
+                    <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80 space-y-2 ${isAbsent ? 'opacity-45' : ''}">
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold text-slate-500 dark:text-slate-400">Sparring Performance (1–10)</span>
+                        <span class="font-bold ${rec.sparring ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'}">${rec.sparring ? `${rec.sparring} / 10` : 'Not rated'}</span>
+                      </div>
+                      <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
+                        ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => {
+                          const active = rec.sparring === n;
+                          const colorClass = active
+                            ? (n >= 8 ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                              : n >= 5 ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                              : 'bg-amber-500 text-white border-amber-500 shadow-xs')
+                            : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-rose-400';
+                          return `
+                            <button type="button" onclick="setSparringScore('${stu.id}', ${n})" class="py-2 rounded-xl border text-xs font-bold transition ${colorClass}">
+                              ${n}
+                            </button>
+                          `;
+                        }).join('')}
+                      </div>
+
+                      ${(rec.tags?.length || rec.note) ? `
+                        <div class="pt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                          ${(rec.tags || []).map(t => `<span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">${escapeHtml(t)}</span>`).join('')}
+                          ${rec.note ? `<span class="italic truncate max-w-full">“${escapeHtml(rec.note)}”</span>` : ''}
+                        </div>
+                      ` : ''}
+                    </div>
                   </div>
                 `;
               }).join('')}
@@ -1030,7 +1197,7 @@
     }
 
     /* =========================================================================
-       6. TAB 2: STUDENTS ROSTER (ADD / EDIT / DELETE)
+       9. TAB 2 — STUDENTS ROSTER (ADD / EDIT / DELETE WITH DATE OF BIRTH)
        ========================================================================= */
     function openStudentModal(studentId = null) {
       const stu = studentId ? state.students.find(s => s.id === studentId) : null;
@@ -1047,10 +1214,8 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block font-semibold text-slate-500 mb-1">Level / Batch</label>
-                <select id="stuLevelInput" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
-                  ${LEVELS.map(l => `<option value="${l}" ${stu?.level === l ? 'selected' : ''}>${l}</option>`).join('')}
-                </select>
+                <label class="block font-semibold text-slate-500 mb-1">Date of Birth</label>
+                <input id="stuDobInput" type="date" max="${toISO(new Date())}" value="${escapeHtml(stu?.dob || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
               </div>
               <div>
                 <label class="block font-semibold text-slate-500 mb-1">Weight Class / Group</label>
@@ -1073,7 +1238,7 @@
     function saveStudent(e, existingId) {
       e.preventDefault();
       const name = (document.getElementById('stuNameInput')?.value || '').trim();
-      const level = document.getElementById('stuLevelInput')?.value || 'Beginner';
+      const dob = (document.getElementById('stuDobInput')?.value || '').trim();
       const weightClass = (document.getElementById('stuWeightInput')?.value || '').trim();
       const phone = (document.getElementById('stuPhoneInput')?.value || '').trim();
       if (!name) return;
@@ -1082,13 +1247,13 @@
         const stu = state.students.find(s => s.id === existingId);
         if (stu) {
           stu.name = name;
-          stu.level = level;
+          stu.dob = dob;
           stu.weightClass = weightClass;
           stu.phone = phone;
         }
         showToast('Student updated!', 'success');
       } else {
-        const newStu = { id: genId('stu'), name, level, weightClass, phone, joinedAt: toISO(new Date()) };
+        const newStu = { id: genId('stu'), name, dob, weightClass, phone, joinedAt: toISO(new Date()) };
         state.students.push(newStu);
         if (!selectedStudentId) selectedStudentId = newStu.id;
         showToast(`${name} added to roster!`, 'success');
@@ -1105,7 +1270,7 @@
       openModal(`
         <div class="space-y-4">
           <h2 class="text-lg font-bold text-rose-600 dark:text-rose-400">Remove ${escapeHtml(stu.name)}?</h2>
-          <p class="text-sm text-slate-600 dark:text-slate-300">This will remove the student and their attendance &amp; sparring history from CoachDesk.</p>
+          <p class="text-sm text-slate-600 dark:text-slate-300">This will remove the student and their attendance &amp; sparring history from your roster.</p>
           <div class="flex gap-2 justify-end pt-2">
             <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancel</button>
             <button onclick="deleteStudent('${studentId}')" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Remove Student</button>
@@ -1116,10 +1281,8 @@
 
     function deleteStudent(studentId) {
       state.students = state.students.filter(s => s.id !== studentId);
-      Object.keys(state.records).forEach(dateIso => {
-        if (state.records[dateIso] && state.records[dateIso][studentId]) {
-          delete state.records[dateIso][studentId];
-        }
+      Object.keys(state.records || {}).forEach(d => {
+        if (state.records[d]) delete state.records[d][studentId];
       });
       if (selectedStudentId === studentId) {
         selectedStudentId = state.students[0]?.id || null;
@@ -1142,60 +1305,63 @@
 
       container.innerHTML = `
         <div class="space-y-6">
-          <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <span class="text-xs uppercase tracking-widest font-bold text-rose-600 dark:text-rose-400">Academy Roster</span>
               <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">Students (${state.students.length})</h2>
             </div>
-            <button onclick="openStudentModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold hover:opacity-90 transition">+ Add New Student</button>
+            <button onclick="openStudentModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold hover:opacity-90 transition">+ Add Student</button>
           </div>
 
           ${state.students.length === 0 ? `
             <div class="bg-white dark:bg-carddark border border-dashed border-slate-300 dark:border-slate-700 rounded-3xl p-10 text-center space-y-3">
-              <p class="text-sm text-slate-500">Your roster is currently empty.</p>
+              <div class="text-4xl">🥊</div>
+              <p class="text-sm font-semibold">No students added yet.</p>
               <button onclick="openStudentModal()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold">+ Add First Student</button>
             </div>
           ` : `
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               ${state.students.map(stu => {
                 const st = computeStudentStats(stu.id);
+                const initial = (stu.name[0] || 'S').toUpperCase();
                 return `
-                  <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-4">
+                  <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs space-y-4">
                     <div class="flex items-start justify-between gap-3">
                       <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-12 h-12 rounded-2xl bg-slate-900 dark:bg-slate-800 text-white font-bold flex items-center justify-center shrink-0">
-                          ${escapeHtml((stu.name[0] || 'S').toUpperCase())}
-                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 font-extrabold text-base flex items-center justify-center shrink-0">${initial}</div>
                         <div class="min-w-0">
                           <h3 class="font-bold text-base truncate">${escapeHtml(stu.name)}</h3>
-                          <p class="text-xs text-slate-500">${escapeHtml(stu.level)}${stu.weightClass ? ` • ${escapeHtml(stu.weightClass)}` : ''}</p>
+                          <p class="text-xs text-slate-500">
+                            ${stu.dob ? `DOB: ${escapeHtml(formatDobDisplay(stu.dob))}` : 'DOB not set'}${stu.weightClass ? ` • ${escapeHtml(stu.weightClass)}` : ''}
+                          </p>
                           ${stu.phone ? `<p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(stu.phone)}</p>` : ''}
                         </div>
                       </div>
-                      <div class="flex items-center gap-1">
-                        <button onclick="openStudentModal('${stu.id}')" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs" title="Edit">✎</button>
-                        <button onclick="confirmDeleteStudent('${stu.id}')" class="p-2 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-500 text-xs" title="Remove">✕</button>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="openStudentModal('${stu.id}')" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-xs" title="Edit">✎</button>
+                        <button onclick="confirmDeleteStudent('${stu.id}')" class="p-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-500 text-xs" title="Delete">🗑</button>
                       </div>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-                      <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 text-center">
-                        <p class="text-[10px] text-slate-500">Attendance</p>
-                        <p class="text-base font-extrabold text-emerald-600 dark:text-emerald-400">${st.attendancePct}%</p>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                      <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
+                        <p class="text-[10px] text-slate-500 uppercase">Consistency</p>
+                        <p class="text-base font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">${st.attendancePct}%</p>
                       </div>
-                      <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 text-center">
-                        <p class="text-[10px] text-slate-500">Avg Sparring</p>
-                        <p class="text-base font-extrabold text-rose-600 dark:text-rose-400">${st.avgSparring !== null ? `${st.avgSparring}/10` : '—'}</p>
+                      <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
+                        <p class="text-[10px] text-slate-500 uppercase">Avg Sparring</p>
+                        <p class="text-base font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">${st.avgSparring !== null ? `${st.avgSparring}/10` : '—'}</p>
                       </div>
-                      <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 text-center">
-                        <p class="text-[10px] text-slate-500">Streak</p>
-                        <p class="text-base font-extrabold text-amber-500">${st.currentStreak}d</p>
+                      <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
+                        <p class="text-[10px] text-slate-500 uppercase">Sessions</p>
+                        <p class="text-base font-extrabold mt-0.5">${st.totalSessions}</p>
                       </div>
                     </div>
 
-                    <button onclick="viewStudentGraphs('${stu.id}')" class="w-full py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition">
-                      📈 View Consistency &amp; Sparring Graphs
-                    </button>
+                    <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+                      <span>P: <strong class="text-emerald-600">${st.presentCount}</strong> • L: <strong class="text-amber-500">${st.lateCount}</strong> • A: <strong class="text-rose-500">${st.absentCount}</strong></span>
+                      <button onclick="viewStudentGraphs('${stu.id}')" class="text-rose-600 dark:text-rose-400 font-semibold hover:underline">View Graphs →</button>
+                    </div>
                   </div>
                 `;
               }).join('')}
@@ -1206,15 +1372,15 @@
     }
 
     /* =========================================================================
-       7. TAB 3: PERFORMANCE & ATTENDANCE CONSISTENCY GRAPHS
+       10. TAB 3 — PERFORMANCE GRAPHS (ATTENDANCE CONSISTENCY + SPARRING)
        ========================================================================= */
     function setAnalyticsMode(mode) {
       analyticsMode = mode;
       renderAnalyticsView();
     }
 
-    function setAnalyticsStudent(id) {
-      selectedStudentId = id;
+    function setAnalyticsStudent(studentId) {
+      selectedStudentId = studentId;
       renderAnalyticsView();
     }
 
@@ -1226,9 +1392,9 @@
         container.innerHTML = `
           <div class="bg-white dark:bg-carddark border border-dashed border-slate-300 dark:border-slate-700 rounded-3xl p-10 text-center space-y-4">
             <div class="text-4xl">📈</div>
-            <h2 class="text-lg font-bold">No performance data yet</h2>
-            <p class="text-xs text-slate-500 max-w-md mx-auto">Add students and log a few attendance &amp; sparring sessions—or click Demo Data to see live attendance consistency and sparring graphs.</p>
-            <button onclick="loadDemoData()" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold">✨ Load Demo Academy Data</button>
+            <h3 class="text-lg font-bold">No performance data to chart yet</h3>
+            <p class="text-xs text-slate-500">Add students and log attendance + sparring scores—or load Demo Data to preview the graphs right away.</p>
+            <button onclick="loadDemoData()" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold">✨ Load Demo Academy</button>
           </div>
         `;
         return;
@@ -1239,100 +1405,100 @@
       }
 
       const activeStudent = state.students.find(s => s.id === selectedStudentId);
-      const st = computeStudentStats(activeStudent.id);
+      const st = computeStudentStats(selectedStudentId);
 
       container.innerHTML = `
         <div class="space-y-6">
           <!-- Header & Mode Switcher -->
-          <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <span class="text-xs uppercase tracking-widest font-bold text-rose-600 dark:text-rose-400">Performance Insights</span>
-              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">Attendance &amp; Sparring Graphs</h2>
+              <span class="text-xs uppercase tracking-widest font-bold text-rose-600 dark:text-rose-400">Analytics &amp; Trends</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">Performance Graphs</h2>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
               <div class="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 p-1 bg-slate-50 dark:bg-slate-900">
-                <button onclick="setAnalyticsMode('student')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${analyticsMode === 'student' ? 'bg-slate-900 dark:bg-rose-600 text-white' : 'text-slate-600 dark:text-slate-400'}">Individual Student</button>
-                <button onclick="setAnalyticsMode('overview')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${analyticsMode === 'overview' ? 'bg-slate-900 dark:bg-rose-600 text-white' : 'text-slate-600 dark:text-slate-400'}">All Students Comparison</button>
+                <button onclick="setAnalyticsMode('student')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${analyticsMode === 'student' ? 'bg-slate-900 dark:bg-rose-600 text-white' : 'text-slate-500'}">Individual Student</button>
+                <button onclick="setAnalyticsMode('overview')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${analyticsMode === 'overview' ? 'bg-slate-900 dark:bg-rose-600 text-white' : 'text-slate-500'}">All Students</button>
               </div>
+
               ${analyticsMode === 'student' ? `
                 <select onchange="setAnalyticsStudent(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold">
-                  ${state.students.map(s => `<option value="${s.id}" ${s.id === selectedStudentId ? 'selected' : ''}>${escapeHtml(s.name)} (${escapeHtml(s.level)})</option>`).join('')}
+                  ${state.students.map(s => {
+                    const age = calculateAge(s.dob);
+                    return `<option value="${s.id}" ${s.id === selectedStudentId ? 'selected' : ''}>${escapeHtml(s.name)}${age !== null ? ` (${age} yrs)` : ''}</option>`;
+                  }).join('')}
                 </select>
               ` : ''}
             </div>
           </div>
 
           ${analyticsMode === 'student' ? `
-            <!-- Student KPI Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+            <!-- Individual Student KPIs -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
               <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-                <p class="text-[11px] text-slate-500">Attendance Consistency</p>
+                <p class="text-xs text-slate-500">Attendance Consistency</p>
                 <p class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">${st.attendancePct}%</p>
               </div>
               <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-                <p class="text-[11px] text-slate-500">Sessions Attended</p>
-                <p class="text-2xl font-extrabold mt-1">${st.presentCount + st.lateCount}<span class="text-xs font-medium text-slate-400">/${st.totalLogged}</span></p>
+                <p class="text-xs text-slate-500">Sessions Logged</p>
+                <p class="text-2xl font-extrabold mt-1">${st.totalSessions}</p>
               </div>
               <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-                <p class="text-[11px] text-slate-500">Attendance Streak</p>
-                <p class="text-2xl font-extrabold text-amber-500 mt-1">${st.currentStreak} <span class="text-xs font-medium text-slate-400">sessions</span></p>
+                <p class="text-xs text-slate-500">Avg Sparring Score</p>
+                <p class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">${st.avgSparring !== null ? `${st.avgSparring}/10` : '—'}</p>
               </div>
               <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-                <p class="text-[11px] text-slate-500">Avg Sparring Score</p>
-                <p class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">${st.avgSparring !== null ? `${st.avgSparring}<span class="text-xs font-medium text-slate-400">/10</span>` : '—'}</p>
-              </div>
-              <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4 col-span-2 lg:col-span-1">
-                <p class="text-[11px] text-slate-500">Best Sparring</p>
-                <p class="text-2xl font-extrabold mt-1">${st.bestSparring ? `${st.bestSparring}/10` : '—'}</p>
+                <p class="text-xs text-slate-500">Best Sparring</p>
+                <p class="text-2xl font-extrabold text-amber-500 mt-1">${st.bestSpar !== null ? `${st.bestSpar}/10` : '—'}</p>
               </div>
             </div>
 
-            <!-- Two Main Graphs: Attendance Consistency & Sparring Performance -->
+            <!-- Two Individual Charts -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 space-y-3">
-                <div>
-                  <h3 class="text-base font-bold">Attendance Consistency Over Time (%)</h3>
-                  <p class="text-[11px] text-slate-500">Rolling attendance % &amp; daily session status for ${escapeHtml(activeStudent.name)}</p>
+              <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-xs space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-base">Attendance Consistency (%)</h3>
+                  <span class="text-[11px] text-slate-400">Hover for session status</span>
                 </div>
-                <div class="h-64 relative"><canvas id="attendanceConsistencyCanvas"></canvas></div>
+                <div class="h-64 relative"><canvas id="attendanceCanvas"></canvas></div>
               </div>
-
-              <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 space-y-3">
-                <div>
-                  <h3 class="text-base font-bold">Sparring Performance (1–10)</h3>
-                  <p class="text-[11px] text-slate-500">Hover any point to read session focus tags &amp; coach notes</p>
+              <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-xs space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-base">Sparring Performance (1–10)</h3>
+                  <span class="text-[11px] text-slate-400">Hover for coach notes</span>
                 </div>
-                <div class="h-64 relative"><canvas id="sparringPerformanceCanvas"></canvas></div>
+                <div class="h-64 relative"><canvas id="sparringCanvas"></canvas></div>
               </div>
             </div>
 
-            <!-- Recent Session Log Table -->
-            <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 space-y-3 overflow-x-auto">
-              <h3 class="text-base font-bold">Session History — ${escapeHtml(activeStudent.name)}</h3>
-              ${st.history.length === 0 ? `<p class="text-xs text-slate-500 py-4">No sessions logged for this student yet.</p>` : `
-                <table class="w-full min-w-[540px] text-left border-collapse text-xs">
+            <!-- Session History Table -->
+            <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-xs space-y-3 overflow-x-auto">
+              <h3 class="font-bold text-base">Session History — ${escapeHtml(activeStudent?.name || '')}</h3>
+              ${st.history.length === 0 ? `<p class="text-xs text-slate-500 py-4 text-center">No sessions logged for this student yet.</p>` : `
+                <table class="w-full min-w-[540px] text-left text-xs border-collapse">
                   <thead>
                     <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500">
                       <th class="py-2.5 pr-3">Date</th>
                       <th class="py-2.5 px-3">Attendance</th>
                       <th class="py-2.5 px-3">Sparring</th>
-                      <th class="py-2.5 pl-3">Tags &amp; Coach Notes</th>
+                      <th class="py-2.5 pl-3">Details / Absent Reason / Notes</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
                     ${[...st.history].reverse().map(row => {
                       const badge = row.status === 'present'
-                        ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold">Present</span>'
+                        ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
                         : row.status === 'late'
-                        ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-semibold">Late</span>'
-                        : '<span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-semibold">Absent</span>';
+                        ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300'
+                        : 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300';
                       return `
                         <tr>
-                          <td class="py-2.5 pr-3 font-medium">${formatShortDate(row.date)} <span class="text-slate-400">(${row.date.slice(0,4)})</span></td>
-                          <td class="py-2.5 px-3">${badge}</td>
-                          <td class="py-2.5 px-3 font-bold ${row.sparring ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'}">${row.sparring ? `${row.sparring} / 10` : '—'}</td>
+                          <td class="py-2.5 pr-3 font-semibold whitespace-nowrap">${formatShortDate(row.date)}</td>
+                          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badge}">${row.status}</span></td>
+                          <td class="py-2.5 px-3 font-bold">${row.sparring !== null ? `${row.sparring}/10` : '—'}</td>
                           <td class="py-2.5 pl-3 text-slate-600 dark:text-slate-300">
+                            ${row.status === 'absent' && row.absentReason ? `<span class="inline-block mr-1 px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 text-[10px] font-semibold">Reason: ${escapeHtml(row.absentReason)}</span>` : ''}
                             ${row.tags.map(t => `<span class="inline-block mr-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px]">${escapeHtml(t)}</span>`).join('')}
                             ${escapeHtml(row.note)}
                           </td>
@@ -1344,185 +1510,177 @@
               `}
             </div>
           ` : `
-            <!-- ALL STUDENTS COMPARISON VIEW -->
-            <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 space-y-3">
-              <div>
-                <h3 class="text-base font-bold">Academy Comparison: Attendance Consistency (%) vs. Avg Sparring Score (1–10)</h3>
-                <p class="text-[11px] text-slate-500">Quickly spot your most consistent athletes and top sparring performers side by side.</p>
+            <!-- All Students Comparison Chart -->
+            <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-xs space-y-3">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <h3 class="font-bold text-base">Academy Comparison: Attendance % vs. Avg Sparring</h3>
+                <span class="text-[11px] text-slate-400">Sparring score scaled ×10 for visual comparison</span>
               </div>
-              <div class="h-80 relative"><canvas id="overviewComparisonCanvas"></canvas></div>
+              <div class="h-80 relative"><canvas id="comparisonCanvas"></canvas></div>
             </div>
           `}
         </div>
       `;
 
+      renderChartsForAnalytics(st);
+    }
+
+    function renderChartsForAnalytics(st) {
+      if (typeof Chart === 'undefined') return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
+      const tickColor = isDark ? '#94a3b8' : '#64748b';
+
       if (analyticsMode === 'student') {
-        drawStudentCharts(st);
-      } else {
-        drawOverviewChart();
-      }
-    }
+        const labels = st.history.map(h => formatShortDate(h.date));
+        const consistencySeries = st.history.map(h => h.runningConsistency);
+        const sparringSeries = st.history.map(h => h.sparring);
 
-    function drawStudentCharts(st) {
-      if (typeof Chart === 'undefined') return;
-      const isDark = document.documentElement.classList.contains('dark');
-      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.07)';
-      const tickColor = isDark ? '#94a3b8' : '#64748b';
-
-      const labels = st.history.map(h => formatShortDate(h.date));
-      const consistencySeries = st.history.map(h => h.runningConsistency);
-      const statusColors = st.history.map(h =>
-        h.status === 'present' ? '#10b981' : h.status === 'late' ? '#f59e0b' : '#e11d48'
-      );
-
-      // 1. Attendance Consistency Chart
-      const ctx1 = document.getElementById('attendanceConsistencyCanvas')?.getContext('2d');
-      if (ctx1) {
-        attendanceChart = new Chart(ctx1, {
-          type: 'line',
-          data: {
-            labels,
-            datasets: [{
-              label: 'Consistency %',
-              data: consistencySeries,
-              borderColor: '#10b981',
-              backgroundColor: 'rgba(16, 185, 129, 0.14)',
-              fill: true,
-              tension: 0.3,
-              pointBackgroundColor: statusColors,
-              pointBorderColor: statusColors,
-              pointRadius: 5,
-              pointHoverRadius: 7
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-              y: { min: 0, max: 100, ticks: { color: tickColor, callback: v => `${v}%` }, grid: { color: gridColor } },
-              x: { ticks: { color: tickColor }, grid: { display: false } }
+        const ctx1 = document.getElementById('attendanceCanvas')?.getContext('2d');
+        if (ctx1) {
+          attendanceChart = new Chart(ctx1, {
+            type: 'line',
+            data: {
+              labels,
+              datasets: [{
+                label: 'Consistency %',
+                data: consistencySeries,
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                fill: true,
+                tension: 0.3,
+                pointRadius: 4,
+                pointHoverRadius: 6
+              }]
             },
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                callbacks: {
-                  afterLabel: (ctx) => {
-                    const row = st.history[ctx.dataIndex];
-                    return row ? `Session: ${row.status.toUpperCase()}` : '';
-                  }
-                }
-              }
-            }
-          }
-        });
-      }
-
-      // 2. Sparring Performance Chart (1–10)
-      const sparringSeries = st.history.map(h => h.sparring);
-      const ctx2 = document.getElementById('sparringPerformanceCanvas')?.getContext('2d');
-      if (ctx2) {
-        sparringChart = new Chart(ctx2, {
-          type: 'line',
-          data: {
-            labels,
-            datasets: [{
-              label: 'Sparring Score',
-              data: sparringSeries,
-              borderColor: '#e11d48',
-              backgroundColor: 'rgba(225, 29, 72, 0.14)',
-              fill: true,
-              tension: 0.35,
-              spanGaps: true,
-              pointRadius: 5,
-              pointHoverRadius: 7,
-              pointBackgroundColor: '#e11d48'
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-              y: { min: 0, max: 10, ticks: { stepSize: 1, color: tickColor }, grid: { color: gridColor } },
-              x: { ticks: { color: tickColor }, grid: { display: false } }
-            },
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                callbacks: {
-                  afterLabel: (ctx) => {
-                    const row = st.history[ctx.dataIndex];
-                    if (!row) return '';
-                    const lines = [];
-                    if (row.tags.length) lines.push(`Focus: ${row.tags.join(', ')}`);
-                    if (row.note) lines.push(`Note: ${row.note}`);
-                    return lines;
-                  }
-                }
-              }
-            }
-          }
-        });
-      }
-    }
-
-    function drawOverviewChart() {
-      if (typeof Chart === 'undefined') return;
-      const isDark = document.documentElement.classList.contains('dark');
-      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.07)';
-      const tickColor = isDark ? '#94a3b8' : '#64748b';
-
-      const labels = state.students.map(s => s.name);
-      const attendData = state.students.map(s => computeStudentStats(s.id).attendancePct);
-      const sparData = state.students.map(s => computeStudentStats(s.id).avgSparring || 0);
-
-      const ctx = document.getElementById('overviewComparisonCanvas')?.getContext('2d');
-      if (ctx) {
-        overviewChart = new Chart(ctx, {
-          type: 'bar',
-          data: {
-            labels,
-            datasets: [
-              {
-                label: 'Attendance Consistency (%)',
-                data: attendData,
-                backgroundColor: '#10b981',
-                borderRadius: 6,
-                yAxisID: 'y'
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                y: { min: 0, max: 100, ticks: { color: tickColor }, grid: { color: gridColor } },
+                x: { ticks: { color: tickColor }, grid: { display: false } }
               },
-              {
-                label: 'Avg Sparring Score (1–10)',
-                data: sparData,
-                backgroundColor: '#e11d48',
-                borderRadius: 6,
-                yAxisID: 'y1'
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    afterLabel: (ctx) => {
+                      const row = st.history[ctx.dataIndex];
+                      if (!row) return '';
+                      const lines = [`Session: ${row.status.toUpperCase()}`];
+                      if (row.status === 'absent' && row.absentReason) {
+                        lines.push(`Reason: ${row.absentReason}`);
+                      }
+                      return lines;
+                    }
+                  }
+                }
               }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-              y: { type: 'linear', position: 'left', min: 0, max: 100, ticks: { color: tickColor, callback: v => `${v}%` }, grid: { color: gridColor } },
-              y1: { type: 'linear', position: 'right', min: 0, max: 10, ticks: { stepSize: 2, color: tickColor, callback: v => `${v}/10` }, grid: { drawOnChartArea: false } },
-              x: { ticks: { color: tickColor }, grid: { display: false } }
-            },
-            plugins: {
-              legend: { labels: { color: tickColor } }
             }
-          }
+          });
+        }
+
+        const ctx2 = document.getElementById('sparringCanvas')?.getContext('2d');
+        if (ctx2) {
+          sparringChart = new Chart(ctx2, {
+            type: 'line',
+            data: {
+              labels,
+              datasets: [{
+                label: 'Sparring Score',
+                data: sparringSeries,
+                borderColor: '#e11d48',
+                backgroundColor: 'rgba(225, 29, 72, 0.12)',
+                fill: true,
+                tension: 0.3,
+                spanGaps: true,
+                pointRadius: 4,
+                pointHoverRadius: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                y: { min: 0, max: 10, ticks: { stepSize: 2, color: tickColor }, grid: { color: gridColor } },
+                x: { ticks: { color: tickColor }, grid: { display: false } }
+              },
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    afterLabel: (ctx) => {
+                      const row = st.history[ctx.dataIndex];
+                      if (!row) return '';
+                      const lines = [];
+                      if (row.tags.length) lines.push(`Focus: ${row.tags.join(', ')}`);
+                      if (row.note) lines.push(`Note: ${row.note}`);
+                      return lines;
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+      } else {
+        const names = state.students.map(s => s.name);
+        const attVals = [];
+        const sparVals = [];
+        const rawSpar = [];
+
+        state.students.forEach(s => {
+          const stats = computeStudentStats(s.id);
+          attVals.push(stats.attendancePct);
+          rawSpar.push(stats.avgSparring);
+          sparVals.push(stats.avgSparring !== null ? Math.round(stats.avgSparring * 10) : 0);
         });
+
+        const ctx3 = document.getElementById('comparisonCanvas')?.getContext('2d');
+        if (ctx3) {
+          comparisonChart = new Chart(ctx3, {
+            type: 'bar',
+            data: {
+              labels: names,
+              datasets: [
+                { label: 'Attendance %', data: attVals, backgroundColor: '#10b981', borderRadius: 6 },
+                { label: 'Avg Sparring (×10)', data: sparVals, backgroundColor: '#e11d48', borderRadius: 6 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                y: { min: 0, max: 100, ticks: { color: tickColor }, grid: { color: gridColor } },
+                x: { ticks: { color: tickColor }, grid: { display: false } }
+              },
+              plugins: {
+                legend: { labels: { color: tickColor } },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => {
+                      if (ctx.datasetIndex === 0) return `Attendance: ${ctx.parsed.y}%`;
+                      const actual = rawSpar[ctx.dataIndex];
+                      return `Avg Sparring: ${actual !== null ? `${actual}/10` : 'No scores'}`;
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
       }
     }
 
     /* =========================================================================
-       8. DEMO DATA, BACKUP / RESTORE, RESET & MOBILE TOOLS
+       11. DEMO DATA, BACKUP/RESTORE, RESET & MOBILE TOOLS
        ========================================================================= */
     function loadDemoData() {
       const demoStudents = [
-        { id: 'stu_1', name: 'Aarav Verma', level: 'Advanced', weightClass: '70 kg', phone: '+91 98100 11223', joinedAt: '2026-09-01' },
-        { id: 'stu_2', name: 'Riya Deshmukh', level: 'Intermediate', weightClass: '58 kg', phone: '+91 98220 33445', joinedAt: '2026-10-12' },
-        { id: 'stu_3', name: 'Kabir Nair', level: 'Pro / Fighter', weightClass: '77 kg', phone: '+91 98330 55667', joinedAt: '2026-06-15' },
-        { id: 'stu_4', name: 'Meera Joshi', level: 'Beginner', weightClass: '54 kg', phone: '+91 98440 77889', joinedAt: '2026-11-20' }
+        { id: 'stu_1', name: 'Aarav Verma', dob: '2007-04-15', weightClass: '70 kg', phone: '+91 98100 11223', joinedAt: '2026-09-01' },
+        { id: 'stu_2', name: 'Riya Deshmukh', dob: '2009-08-22', weightClass: '58 kg', phone: '+91 98220 33445', joinedAt: '2026-10-12' },
+        { id: 'stu_3', name: 'Kabir Nair', dob: '2004-11-03', weightClass: '77 kg', phone: '+91 98330 55667', joinedAt: '2026-06-15' },
+        { id: 'stu_4', name: 'Meera Joshi', dob: '2011-02-19', weightClass: '54 kg', phone: '+91 98440 77889', joinedAt: '2026-11-20' }
       ];
 
       const demoRecords = {};
@@ -1535,7 +1693,6 @@
         'Excellent footwork and counter timing!'
       ];
 
-      // Generate 12 recent training days
       for (let i = 11; i >= 0; i--) {
         const d = new Date(today);
         d.setDate(today.getDate() - i * 2);
@@ -1546,7 +1703,6 @@
           const absent = (i + idx) % 5 === 0 && idx !== 2;
           const late = !absent && (i + idx) % 7 === 0;
           const status = absent ? 'absent' : late ? 'late' : 'present';
-          // Progressive improvement curve for sparring scores
           const base = idx === 2 ? 7 : idx === 0 ? 6 : idx === 1 ? 5 : 4;
           const progress = Math.floor((11 - i) / 4);
           const score = absent ? null : Math.min(10, Math.max(1, base + progress + ((i + idx) % 2)));
@@ -1555,7 +1711,8 @@
             status,
             sparring: score,
             tags: absent ? [] : [SPARRING_TAGS[(i + idx) % SPARRING_TAGS.length]],
-            note: absent ? '' : notesPool[(i + idx) % notesPool.length]
+            note: absent ? '' : notesPool[(i + idx) % notesPool.length],
+            absentReason: absent ? ABSENT_REASONS[(i + idx) % ABSENT_REASONS.length] : ''
           };
         });
       }
@@ -1566,7 +1723,7 @@
       selectedDate = toISO(today);
       saveState();
       renderCurrentTab();
-      showToast('Demo academy loaded with 12 training sessions!', 'success');
+      showToast('Demo academy loaded!', 'success');
     }
 
     function exportBackupJSON() {
@@ -1591,18 +1748,13 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (!Array.isArray(parsed.students)) throw new Error('Invalid format');
-          state = {
-            ...createEmptyState(),
-            ...parsed,
-            records: parsed.records || {}
-          };
+          state = mergeLoadedState(parsed, state.coach?.email, state.coach?.name);
           selectedStudentId = state.students[0]?.id || null;
           saveState();
           renderCurrentTab();
-          showToast('Academy data restored!', 'success');
-        } catch (err) {
-          showToast('Invalid CoachDesk backup file.', 'error');
+          showToast('Backup restored!', 'success');
+        } catch (_) {
+          showToast('Invalid JSON backup file.', 'error');
         }
       };
       reader.readAsText(file);
@@ -1612,8 +1764,8 @@
     function confirmResetAll() {
       openModal(`
         <div class="space-y-4">
-          <h2 class="text-lg font-bold text-rose-600 dark:text-rose-400">🗑 Reset All CoachDesk Data?</h2>
-          <p class="text-sm text-slate-600 dark:text-slate-300">This will permanently clear all students, attendance records, and sparring scores on this device.</p>
+          <h2 class="text-lg font-bold text-rose-600 dark:text-rose-400">🗑 Reset All Academy Data?</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300">This will clear all students, attendance records, and sparring scores. (Your coach login will stay.)</p>
           <div class="flex gap-2 justify-end pt-2">
             <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancel</button>
             <button onclick="executeResetAll()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Yes, Reset All</button>
@@ -1623,66 +1775,102 @@
     }
 
     function executeResetAll() {
-      const preservedProfile = { ...state.coachProfile };
-      const preservedAcademy = state.academyName;
-      const preservedDark = state.darkMode;
+      const preservedCoach = { ...state.coach };
       state = createEmptyState();
-      state.coachProfile = preservedProfile;
-      state.academyName = preservedAcademy;
-      state.darkMode = preservedDark;
+      state.coach = preservedCoach;
       selectedStudentId = null;
       saveState();
       closeModal();
       renderCurrentTab();
-      showToast('All data cleared.', 'info');
+      showToast('All academy data reset.', 'info');
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    async function triggerInstallApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        return;
+      }
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+            <h2 class="text-base font-bold">📲 Install CoachDesk as an App</h2>
+            <button onclick="closeModal()" class="text-slate-400">✕</button>
+          </div>
+          <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-2 list-disc pl-4 leading-relaxed">
+            <li><strong>Android (Chrome):</strong> Tap <strong>⋮</strong> → <strong>Add to Home screen</strong> / <strong>Install app</strong>.</li>
+            <li><strong>iPhone (Safari):</strong> Tap <strong>Share (⬆️)</strong> → <strong>Add to Home Screen</strong>.</li>
+            <li><strong>Laptop (Chrome / Edge):</strong> Click the <strong>Install icon</strong> in the address bar.</li>
+          </ul>
+          <button onclick="closeModal()" class="w-full py-2 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold mt-2">Got it</button>
+        </div>
+      `);
     }
 
     function openMobileToolsModal() {
       openModal(`
         <div class="space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
-            <h2 class="text-base font-bold">CoachDesk Tools</h2>
-            <button onclick="closeModal()" class="text-slate-400">✕</button>
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+            <h2 class="text-base font-bold">Coach Tools</h2>
+            <button onclick="closeModal()" class="text-slate-400 text-lg">✕</button>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <button onclick="closeModal(); exportBackupJSON();" class="py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">⬇ Backup JSON</button>
             <button onclick="closeModal(); triggerImportJSON();" class="py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">⬆ Restore JSON</button>
-            <button onclick="closeModal(); loadDemoData();" class="py-2.5 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold">✨ Demo Data</button>
-            <button onclick="closeModal(); confirmResetAll();" class="py-2.5 rounded-xl border border-rose-300 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 text-xs font-semibold">🗑 Reset All</button>
+            <button onclick="closeModal(); triggerInstallApp();" class="py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">📲 Install App</button>
+            <button onclick="closeModal(); loadDemoData();" class="py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-semibold">✨ Demo Data</button>
           </div>
+          <button onclick="closeModal(); confirmResetAll();" class="w-full py-2.5 rounded-xl border border-rose-300 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 text-xs font-semibold">🗑 Reset All Data</button>
         </div>
       `);
     }
 
     /* =========================================================================
-       9. EXPOSE HANDLERS & BOOTSTRAP
+       12. WINDOW BINDINGS & BOOTSTRAP
        ========================================================================= */
     Object.assign(window, {
       handleAuthSubmit, toggleAuthMode, signOutCoach,
       openCoachProfileModal, saveCoachProfile,
       switchTab, toggleDarkMode, closeModal,
-      changeRollCallDate, shiftRollCallDate, setRollCallFilterLevel, setRollCallSearch,
-      setAttendanceStatus, setSparringScore, markAllPresent,
+      changeRollCallDate, shiftRollCallDate, setRollCallFilterStatus, setRollCallSearch,
+      setAttendanceStatus, openAbsentReasonModal, selectQuickAbsentReason, saveAbsentReason,
+      setSparringScore, markAllPresent,
       openSessionNoteModal, saveSessionNote,
       openStudentModal, saveStudent, confirmDeleteStudent, deleteStudent, viewStudentGraphs,
       setAnalyticsMode, setAnalyticsStudent,
       loadDemoData, exportBackupJSON, triggerImportJSON, handleImportJSON,
-      confirmResetAll, executeResetAll, openMobileToolsModal
+      confirmResetAll, executeResetAll, triggerInstallApp, openMobileToolsModal
     });
 
     async function bootstrap() {
-      try {
-        await initCloudSDK();
+      applyDarkModeFromStorage();
+      const hasCloud = await initFirebase();
+      if (hasCloud && fbAuth && fbModules) {
         fbModules.onAuthStateChanged(fbAuth, async (user) => {
           if (user) {
-            await attachCoachSession(user);
+            await attachCloudSession(user);
           } else {
             showAuthScreen();
           }
         });
-      } catch (err) {
-        console.error('Initialization error:', err);
-        showToast('Could not connect to cloud auth. Please refresh.', 'error');
+      } else {
+        try {
+          const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+          if (saved && saved.email) {
+            const cached = loadLocalStateForEmail(saved.email);
+            state = mergeLoadedState(cached, saved.email, saved.name);
+            if (!selectedStudentId && state.students.length) selectedStudentId = state.students[0].id;
+            hasLoadedInitialState = true;
+            showAppShell();
+            return;
+          }
+        } catch (_) {}
         showAuthScreen();
       }
     }
