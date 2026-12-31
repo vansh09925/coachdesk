@@ -63,11 +63,62 @@
     <div id="modalContent" class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl"></div>
   </div>
 
-  <div class="min-h-screen flex flex-col lg:flex-row">
+  <!-- AUTH SCREEN (Coach Sign-In / Create Account) -->
+  <div id="authScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-50 dark:bg-obsidian">
+    <div class="w-full max-w-md bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-8 shadow-xl space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-900 dark:bg-rose-600 text-white flex items-center justify-center shadow-md">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight">CoachDesk</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Sign in to automatically save &amp; sync your student attendance and sparring scores across all your devices.</p>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <div id="authNameWrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Coach Name</label>
+          <input id="authNameInput" type="text" placeholder="e.g., Coach Vansh" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Email ID</label>
+          <input id="authEmailInput" type="email" required placeholder="coach@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Password</label>
+          <input id="authPasswordInput" type="password" required minlength="6" placeholder="At least 6 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+        <button id="authSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-slate-900 dark:bg-rose-600 text-white font-semibold text-sm hover:opacity-90 transition shadow-sm">
+          Sign In &amp; Continue
+        </button>
+      </form>
+
+      <div class="text-center">
+        <button type="button" onclick="toggleAuthMode()" id="authModeToggleBtn" class="text-xs text-rose-600 dark:text-rose-400 font-semibold hover:underline">
+          New coach? Create an account
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col lg:flex-row">
 
     <!-- DESKTOP SIDEBAR -->
     <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-white dark:bg-carddark border-r border-slate-200 dark:border-slate-800 p-5 justify-between z-30">
       <div class="space-y-6 overflow-y-auto custom-scroll pr-1">
+        <!-- Coach Profile Card -->
+        <button onclick="openCoachProfileModal()" class="w-full flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-rose-400 transition text-left">
+          <div id="desktopCoachAvatar" class="w-10 h-10 rounded-full bg-slate-900 dark:bg-rose-600 text-white flex items-center justify-center font-bold text-sm shrink-0">C</div>
+          <div class="min-w-0 flex-1">
+            <p id="desktopCoachName" class="text-xs font-bold truncate">Coach</p>
+            <p id="desktopCoachEmail" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">email@example.com</p>
+          </div>
+          <span class="text-slate-400 text-xs">✎</span>
+        </button>
+
         <!-- Brand Header -->
         <div class="flex items-center gap-3 px-1">
           <div class="w-11 h-11 rounded-2xl bg-slate-900 dark:bg-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
@@ -112,6 +163,7 @@
               <p id="sidebarAvgSpar" class="text-lg font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">—</p>
             </div>
           </div>
+          <p id="syncStatusPill" class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">☁️ Auto-save ready</p>
         </div>
       </div>
 
@@ -132,15 +184,12 @@
     <!-- MOBILE TOP HEADER -->
     <header class="lg:hidden sticky top-0 z-30 bg-white/95 dark:bg-carddark/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-slate-900 dark:bg-rose-600 text-white flex items-center justify-center shrink-0">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <path d="m9 12 2 2 4-4"/>
-          </svg>
-        </div>
+        <button onclick="openCoachProfileModal()" class="w-9 h-9 rounded-full bg-slate-900 dark:bg-rose-600 text-white font-bold text-xs flex items-center justify-center shrink-0" title="Coach Profile">
+          <span id="mobileCoachAvatar">C</span>
+        </button>
         <div class="min-w-0">
-          <h1 class="text-base font-extrabold tracking-tight truncate">CoachDesk</h1>
-          <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Attendance &amp; Sparring Tracker</p>
+          <h1 id="mobileAcademyName" class="text-base font-extrabold tracking-tight truncate">CoachDesk</h1>
+          <p id="mobileSyncStatus" class="text-[10px] text-slate-500 dark:text-slate-400 truncate">☁️ Auto-save active</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5">
@@ -168,12 +217,22 @@
     </nav>
   </div>
 
-  <script>
+  <script type="module">
     /* =========================================================================
-       1. CONSTANTS, STORAGE & INITIAL STATE
+       1. CONSTANTS, CLOUD CONFIG & INITIAL STATE
        ========================================================================= */
-    const STORAGE_KEY = 'coachdesk_academy_data_v1';
-    const DARK_KEY = 'coachdesk_dark_v1';
+    const APP_ID = 'coachdesk-academy-v1';
+
+    // Connected to your cloud project for automatic saving & cross-device sync
+    const CLOUD_CONFIG = {
+      apiKey: "AIzaSyByozlOiSKm4kEhYuM6rtB6Q5wlBvv85Hk",
+      authDomain: "planner-2027-36c46.firebaseapp.com",
+      projectId: "planner-2027-36c46",
+      storageBucket: "planner-2027-36c46.firebasestorage.app",
+      messagingSenderId: "473163880647",
+      appId: "1:473163880647:web:e89a72f10f983a37b906e2",
+      measurementId: "G-CFK9B8RK07"
+    };
 
     const LEVELS = ['Beginner', 'Intermediate', 'Advanced', 'Pro / Fighter'];
     const SPARRING_TAGS = ['Footwork', 'Defense', 'Cardio', 'Timing', 'Power', 'Composure', 'Clinch / Guard', 'Needs Conditioning'];
@@ -186,6 +245,16 @@
     let analyticsMode = 'student'; // 'student' | 'overview'
     let selectedStudentId = null;
 
+    // Auth & Cloud Sync runtime state
+    let fbAuth = null;
+    let fbDb = null;
+    let fbModules = null;
+    let currentUserUid = null;
+    let unsubscribeSnapshot = null;
+    let hasLoadedInitialState = false;
+    let authCreateMode = false;
+    let saveDebounceTimer = null;
+
     // Chart.js instances (destroyed before re-drawing)
     let attendanceChart = null;
     let sparringChart = null;
@@ -193,10 +262,13 @@
 
     function createEmptyState() {
       return {
+        coachProfile: { name: '', email: '' },
         academyName: 'CoachDesk',
+        darkMode: false,
         students: [],
         // records[dateISO][studentId] = { status: 'present'|'absent'|'late', sparring: 1..10|null, tags: [], note: '' }
-        records: {}
+        records: {},
+        updatedAt: 0
       };
     }
 
@@ -269,35 +341,268 @@
     }
 
     /* =========================================================================
-       3. PERSISTENCE & ANALYTICS CALCULATIONS
+       3. CLOUD PERSISTENCE, AUTH & ANALYTICS CALCULATIONS
        ========================================================================= */
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state = {
-            ...createEmptyState(),
-            ...parsed,
-            students: Array.isArray(parsed.students) ? parsed.students : [],
-            records: parsed.records && typeof parsed.records === 'object' ? parsed.records : {}
-          };
+    function setSyncStatus(text) {
+      const dEl = document.getElementById('syncStatusPill');
+      const mEl = document.getElementById('mobileSyncStatus');
+      if (dEl) dEl.textContent = text;
+      if (mEl) mEl.textContent = text;
+    }
+
+    function mergeIncomingState(incoming, fallbackEmail = '', fallbackName = '') {
+      const base = createEmptyState();
+      return {
+        ...base,
+        ...(incoming || {}),
+        coachProfile: {
+          name: incoming?.coachProfile?.name || fallbackName || (fallbackEmail ? fallbackEmail.split('@')[0] : 'Coach'),
+          email: incoming?.coachProfile?.email || fallbackEmail || ''
+        },
+        academyName: incoming?.academyName || 'CoachDesk',
+        darkMode: Boolean(incoming?.darkMode),
+        students: Array.isArray(incoming?.students) ? incoming.students : [],
+        records: incoming?.records && typeof incoming.records === 'object' ? incoming.records : {},
+        updatedAt: incoming?.updatedAt || Date.now()
+      };
+    }
+
+    function updateCoachProfileUI() {
+      const name = state.coachProfile?.name || 'Coach';
+      const email = state.coachProfile?.email || '';
+      const initial = (name.trim()[0] || email.trim()[0] || 'C').toUpperCase();
+      const academy = state.academyName || 'CoachDesk';
+
+      const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setEl('desktopCoachAvatar', initial);
+      setEl('mobileCoachAvatar', initial);
+      setEl('desktopCoachName', name);
+      setEl('desktopCoachEmail', email);
+      setEl('desktopAcademyName', academy);
+      setEl('mobileAcademyName', academy);
+
+      document.documentElement.classList.toggle('dark', Boolean(state.darkMode));
+    }
+
+    /**
+     * Automatically saves every change to the signed-in coach's cloud record.
+     */
+    function saveState() {
+      updateSidebarSnapshot();
+      updateCoachProfileUI();
+      if (!hasLoadedInitialState || !fbDb || !fbModules || !currentUserUid) return;
+
+      state.updatedAt = Date.now();
+      setSyncStatus('☁️ Saving...');
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(async () => {
+        if (!currentUserUid) return;
+        try {
+          const ref = fbModules.doc(fbDb, 'artifacts', APP_ID, 'users', currentUserUid, 'coachdesk', 'state');
+          await fbModules.setDoc(ref, state, { merge: false });
+          setSyncStatus('☁️ All changes saved');
+        } catch (err) {
+          console.error('Cloud save error:', err);
+          setSyncStatus('⚠️ Sync issue — retrying');
         }
-      } catch (err) {
-        console.warn('Could not load saved state:', err);
+      }, 250);
+    }
+
+    async function initCloudSDK() {
+      const [appMod, authMod, fsMod] = await Promise.all([
+        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+      ]);
+      const app = appMod.initializeApp(CLOUD_CONFIG);
+      fbAuth = authMod.getAuth(app);
+      fbDb = fsMod.getFirestore(app);
+      fbModules = { ...authMod, ...fsMod };
+    }
+
+    async function attachCoachSession(user, fallbackName = '') {
+      if (!user) return;
+      currentUserUid = user.uid;
+      const email = user.email || '';
+      hasLoadedInitialState = false;
+      setSyncStatus('☁️ Loading your roster...');
+
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
       }
-      if (state.students.length && !selectedStudentId) {
-        selectedStudentId = state.students[0].id;
+
+      try {
+        const ref = fbModules.doc(fbDb, 'artifacts', APP_ID, 'users', user.uid, 'coachdesk', 'state');
+        const snap = await fbModules.getDoc(ref);
+
+        if (snap.exists()) {
+          state = mergeIncomingState(snap.data(), email, fallbackName || user.displayName || '');
+        } else {
+          state = mergeIncomingState(null, email, fallbackName || user.displayName || '');
+          await fbModules.setDoc(ref, state);
+        }
+
+        if (state.students.length && !selectedStudentId) {
+          selectedStudentId = state.students[0].id;
+        }
+
+        hasLoadedInitialState = true;
+        setSyncStatus('☁️ All changes saved');
+        showAppShell();
+
+        // Real-time sync listener for updates from another device
+        unsubscribeSnapshot = fbModules.onSnapshot(
+          ref,
+          (docSnap) => {
+            if (!docSnap.exists()) return;
+            const incoming = docSnap.data();
+            if (incoming && incoming.updatedAt && incoming.updatedAt > (state.updatedAt || 0)) {
+              state = mergeIncomingState(incoming, email, state.coachProfile.name);
+              if (state.students.length && !state.students.some(s => s.id === selectedStudentId)) {
+                selectedStudentId = state.students[0].id;
+              }
+              updateCoachProfileUI();
+              renderCurrentTab();
+              setSyncStatus('☁️ Synced from another device');
+            }
+          },
+          (err) => {
+            console.error('Realtime sync listener error:', err);
+            setSyncStatus('⚠️ Offline — reconnect to sync');
+          }
+        );
+      } catch (err) {
+        console.error('Failed to load coach data:', err);
+        state = mergeIncomingState(null, email, fallbackName || user.displayName || '');
+        hasLoadedInitialState = true;
+        setSyncStatus('⚠️ Could not reach cloud');
+        showAppShell();
       }
     }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        console.warn('Could not save state:', err);
+    function toggleAuthMode() {
+      authCreateMode = !authCreateMode;
+      const nameWrap = document.getElementById('authNameWrap');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const toggleBtn = document.getElementById('authModeToggleBtn');
+      if (authCreateMode) {
+        nameWrap?.classList.remove('hidden');
+        if (submitBtn) submitBtn.textContent = 'Create Coach Account';
+        if (toggleBtn) toggleBtn.textContent = 'Already have an account? Sign in';
+      } else {
+        nameWrap?.classList.add('hidden');
+        if (submitBtn) submitBtn.textContent = 'Sign In & Continue';
+        if (toggleBtn) toggleBtn.textContent = 'New coach? Create an account';
       }
-      updateSidebarSnapshot();
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const name = (document.getElementById('authNameInput')?.value || '').trim();
+      const email = (document.getElementById('authEmailInput')?.value || '').trim().toLowerCase();
+      const password = document.getElementById('authPasswordInput')?.value || '';
+
+      if (!email || password.length < 6) {
+        showToast('Enter a valid email and a password (6+ chars).', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('authSubmitBtn');
+      if (btn) btn.disabled = true;
+
+      try {
+        if (authCreateMode) {
+          const cred = await fbModules.createUserWithEmailAndPassword(fbAuth, email, password);
+          if (name && fbModules.updateProfile) {
+            try { await fbModules.updateProfile(cred.user, { displayName: name }); } catch (_) {}
+          }
+          showToast('Coach account created!', 'success');
+          await attachCoachSession(cred.user, name);
+        } else {
+          const cred = await fbModules.signInWithEmailAndPassword(fbAuth, email, password);
+          showToast('Signed in! Loading saved data...', 'success');
+          await attachCoachSession(cred.user, name);
+        }
+      } catch (err) {
+        const code = err?.code || '';
+        let msg = 'Sign-in failed. Check your email & password.';
+        if (code === 'auth/email-already-in-use') msg = 'This email already has an account—switch to Sign In.';
+        else if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') msg = 'Incorrect email or password (or click "New coach? Create an account").';
+        else if (code === 'auth/weak-password') msg = 'Password must be at least 6 characters.';
+        showToast(msg, 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function signOutCoach() {
+      closeModal();
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      hasLoadedInitialState = false;
+      currentUserUid = null;
+      state = createEmptyState();
+      selectedStudentId = null;
+      if (fbAuth && fbModules) {
+        try { await fbModules.signOut(fbAuth); } catch (_) {}
+      }
+      showAuthScreen();
+      showToast('Signed out.', 'info');
+    }
+
+    function showAuthScreen() {
+      document.getElementById('appShell')?.classList.add('hidden');
+      document.getElementById('authScreen')?.classList.remove('hidden');
+    }
+
+    function showAppShell() {
+      document.getElementById('authScreen')?.classList.add('hidden');
+      document.getElementById('appShell')?.classList.remove('hidden');
+      updateCoachProfileUI();
+      switchTab(currentTab);
+    }
+
+    function openCoachProfileModal() {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+            <h2 class="text-lg font-bold">Coach Profile &amp; Sync</h2>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg">✕</button>
+          </div>
+          <form onsubmit="saveCoachProfile(event)" class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-500 mb-1">Coach Name</label>
+              <input id="coachProfName" type="text" value="${escapeHtml(state.coachProfile?.name || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-500 mb-1">Academy / Gym Name</label>
+              <input id="coachAcademyName" type="text" value="${escapeHtml(state.academyName || 'CoachDesk')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-500 mb-1">Signed-In Email</label>
+              <input type="email" value="${escapeHtml(state.coachProfile?.email || '')}" disabled class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-sm opacity-75" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-rose-600 text-white font-semibold hover:opacity-90 transition">Save Profile</button>
+          </form>
+          <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+            <button onclick="signOutCoach()" class="w-full py-2 rounded-xl border border-rose-300 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/30 transition">Sign Out</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveCoachProfile(e) {
+      e.preventDefault();
+      const name = (document.getElementById('coachProfName')?.value || '').trim();
+      const academy = (document.getElementById('coachAcademyName')?.value || '').trim();
+      if (name) state.coachProfile.name = name;
+      if (academy) state.academyName = academy;
+      saveState();
+      closeModal();
+      showToast('Coach profile saved!', 'success');
     }
 
     /**
@@ -396,15 +701,10 @@
     /* =========================================================================
        4. THEME & NAVIGATION
        ========================================================================= */
-    function applyDarkModeFromStorage() {
-      const isDark = localStorage.getItem(DARK_KEY) === '1';
-      document.documentElement.classList.toggle('dark', isDark);
-    }
-
     function toggleDarkMode() {
-      const isDark = !document.documentElement.classList.contains('dark');
-      document.documentElement.classList.toggle('dark', isDark);
-      localStorage.setItem(DARK_KEY, isDark ? '1' : '0');
+      state.darkMode = !state.darkMode;
+      document.documentElement.classList.toggle('dark', Boolean(state.darkMode));
+      saveState();
       if (currentTab === 'analytics') renderCurrentTab();
     }
 
@@ -1323,7 +1623,13 @@
     }
 
     function executeResetAll() {
+      const preservedProfile = { ...state.coachProfile };
+      const preservedAcademy = state.academyName;
+      const preservedDark = state.darkMode;
       state = createEmptyState();
+      state.coachProfile = preservedProfile;
+      state.academyName = preservedAcademy;
+      state.darkMode = preservedDark;
       selectedStudentId = null;
       saveState();
       closeModal();
@@ -1349,13 +1655,39 @@
     }
 
     /* =========================================================================
-       9. BOOTSTRAP
+       9. EXPOSE HANDLERS & BOOTSTRAP
        ========================================================================= */
-    window.addEventListener('DOMContentLoaded', () => {
-      applyDarkModeFromStorage();
-      loadState();
-      switchTab('rollcall');
+    Object.assign(window, {
+      handleAuthSubmit, toggleAuthMode, signOutCoach,
+      openCoachProfileModal, saveCoachProfile,
+      switchTab, toggleDarkMode, closeModal,
+      changeRollCallDate, shiftRollCallDate, setRollCallFilterLevel, setRollCallSearch,
+      setAttendanceStatus, setSparringScore, markAllPresent,
+      openSessionNoteModal, saveSessionNote,
+      openStudentModal, saveStudent, confirmDeleteStudent, deleteStudent, viewStudentGraphs,
+      setAnalyticsMode, setAnalyticsStudent,
+      loadDemoData, exportBackupJSON, triggerImportJSON, handleImportJSON,
+      confirmResetAll, executeResetAll, openMobileToolsModal
     });
+
+    async function bootstrap() {
+      try {
+        await initCloudSDK();
+        fbModules.onAuthStateChanged(fbAuth, async (user) => {
+          if (user) {
+            await attachCoachSession(user);
+          } else {
+            showAuthScreen();
+          }
+        });
+      } catch (err) {
+        console.error('Initialization error:', err);
+        showToast('Could not connect to cloud auth. Please refresh.', 'error');
+        showAuthScreen();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', bootstrap);
   </script>
 </body>
 </html>
