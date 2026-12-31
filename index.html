@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CoachDesk — Attendance &amp; Sparring Tracker</title>
+  <meta name="theme-color" content="#0f172a" />
+
+  <!-- Typography: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS & Chart.js -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            slatebg: '#f8fafc',
+            obsidian: '#0b1120',
+            carddark: '#111827',
+            accent: '#e11d48',
+            'accent-hover': '#be123c',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-obsidian dark:text-slate-100 transition-colors duration-200">
+
+  <!-- Hidden file input for JSON restore -->
+  <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" onchange="handleImportJSON(event)" />
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- Modal Backdrop (Replaces alert() and confirm()) -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+    <div id="modalContent" class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl"></div>
+  </div>
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-white dark:bg-carddark border-r border-slate-200 dark:border-slate-800 p-5 justify-between z-30">
+      <div class="space-y-6 overflow-y-auto custom-scroll pr-1">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-3 px-1">
+          <div class="w-11 h-11 rounded-2xl bg-slate-900 dark:bg-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <!-- Inline SVG Emblem: Whistle/Shield + Pulse -->
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 id="desktopAcademyName" class="text-lg font-extrabold tracking-tight truncate">CoachDesk</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Attendance &amp; Sparring Hub</p>
+          </div>
+        </div>
+
+        <!-- Main Navigation -->
+        <nav class="space-y-1.5">
+          <button onclick="switchTab('rollcall')" data-nav="rollcall" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+            <span>📋</span> <span>Daily Roll Call</span>
+          </button>
+          <button onclick="switchTab('students')" data-nav="students" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+            <span>🥊</span> <span>Students Roster</span>
+          </button>
+          <button onclick="switchTab('analytics')" data-nav="analytics" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+            <span>📈</span> <span>Performance Graphs</span>
+          </button>
+        </nav>
+
+        <!-- Quick Academy Snapshot Card -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-500 dark:text-slate-400">Academy Snapshot</span>
+            <span id="sidebarStudentCount" class="font-bold text-slate-900 dark:text-white">0 athletes</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2.5 rounded-xl bg-white dark:bg-carddark border border-slate-200/80 dark:border-slate-800">
+              <p class="text-[10px] uppercase tracking-wider text-slate-500">Avg Attend</p>
+              <p id="sidebarAvgAttend" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">0%</p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white dark:bg-carddark border border-slate-200/80 dark:border-slate-800">
+              <p class="text-[10px] uppercase tracking-wider text-slate-500">Avg Sparring</p>
+              <p id="sidebarAvgSpar" class="text-lg font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">—</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar Footer Actions -->
+      <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportBackupJSON()" class="py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition">⬇ Backup</button>
+          <button onclick="triggerImportJSON()" class="py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition">⬆ Restore</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="toggleDarkMode()" class="py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition">🌓 Theme</button>
+          <button onclick="loadDemoData()" class="py-2 px-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white hover:opacity-90 text-xs font-medium transition">✨ Demo Data</button>
+        </div>
+        <button onclick="confirmResetAll()" class="w-full py-2 px-2.5 rounded-xl border border-rose-300 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs font-medium transition">🗑 Reset All Data</button>
+      </div>
+    </aside>
+
+    <!-- MOBILE TOP HEADER -->
+    <header class="lg:hidden sticky top-0 z-30 bg-white/95 dark:bg-carddark/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 dark:bg-rose-600 text-white flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base font-extrabold tracking-tight truncate">CoachDesk</h1>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Attendance &amp; Sparring Tracker</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="toggleDarkMode()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs" title="Toggle Theme">🌓</button>
+        <button onclick="openMobileToolsModal()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs" title="Tools">⚙️</button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 lg:ml-72 pb-24 lg:pb-10">
+      <div id="mainContent" class="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8"></div>
+    </main>
+
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-carddark/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-3 px-2 py-1.5">
+      <button onclick="switchTab('rollcall')" data-nav="rollcall" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold">
+        <span class="text-base">📋</span><span>Roll Call</span>
+      </button>
+      <button onclick="switchTab('students')" data-nav="students" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold">
+        <span class="text-base">🥊</span><span>Students</span>
+      </button>
+      <button onclick="switchTab('analytics')" data-nav="analytics" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold">
+        <span class="text-base">📈</span><span>Graphs</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. CONSTANTS, STORAGE & INITIAL STATE
+       ========================================================================= */
+    const STORAGE_KEY = 'coachdesk_academy_data_v1';
+    const DARK_KEY = 'coachdesk_dark_v1';
+
+    const LEVELS = ['Beginner', 'Intermediate', 'Advanced', 'Pro / Fighter'];
+    const SPARRING_TAGS = ['Footwork', 'Defense', 'Cardio', 'Timing', 'Power', 'Composure', 'Clinch / Guard', 'Needs Conditioning'];
+
+    let state = createEmptyState();
+    let currentTab = 'rollcall';
+    let selectedDate = toISO(new Date());
+    let rollCallFilterLevel = 'All';
+    let rollCallSearch = '';
+    let analyticsMode = 'student'; // 'student' | 'overview'
+    let selectedStudentId = null;
+
+    // Chart.js instances (destroyed before re-drawing)
+    let attendanceChart = null;
+    let sparringChart = null;
+    let overviewChart = null;
+
+    function createEmptyState() {
+      return {
+        academyName: 'CoachDesk',
+        students: [],
+        // records[dateISO][studentId] = { status: 'present'|'absent'|'late', sparring: 1..10|null, tags: [], note: '' }
+        records: {}
+      };
+    }
+
+    /* =========================================================================
+       2. UTILITY HELPERS
+       ========================================================================= */
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    function toISO(d) {
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    }
+
+    function parseISO(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatShortDate(iso) {
+      const d = parseISO(iso);
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function formatLongDate(iso) {
+      const d = parseISO(iso);
+      return d.toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function genId(prefix = 'stu') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        info: 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs font-semibold transition-all duration-200 ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 220);
+      }, 2600);
+    }
+
+    function openModal(html) {
+      const backdrop = document.getElementById('modalBackdrop');
+      const content = document.getElementById('modalContent');
+      if (!backdrop || !content) return;
+      content.innerHTML = html;
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop')?.classList.add('hidden');
+    }
+
+    /* =========================================================================
+       3. PERSISTENCE & ANALYTICS CALCULATIONS
+       ========================================================================= */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...createEmptyState(),
+            ...parsed,
+            students: Array.isArray(parsed.students) ? parsed.students : [],
+            records: parsed.records && typeof parsed.records === 'object' ? parsed.records : {}
+          };
+        }
+      } catch (err) {
+        console.warn('Could not load saved state:', err);
+      }
+      if (state.students.length && !selectedStudentId) {
+        selectedStudentId = state.students[0].id;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Could not save state:', err);
+      }
+      updateSidebarSnapshot();
+    }
+
+    /**
+     * Computes attendance consistency and sparring performance metrics for a single student.
+     */
+    function computeStudentStats(studentId) {
+      const dates = Object.keys(state.records || {}).sort();
+      let totalLogged = 0;
+      let presentCount = 0;
+      let lateCount = 0;
+      let absentCount = 0;
+      let sparringSum = 0;
+      let sparringCount = 0;
+      let bestSparring = 0;
+      let currentStreak = 0;
+
+      const history = [];
+
+      dates.forEach(dateIso => {
+        const rec = state.records[dateIso]?.[studentId];
+        if (!rec || !rec.status) return;
+
+        totalLogged++;
+        const attended = rec.status === 'present' || rec.status === 'late';
+        if (rec.status === 'present') presentCount++;
+        else if (rec.status === 'late') lateCount++;
+        else if (rec.status === 'absent') absentCount++;
+
+        if (attended) currentStreak++;
+        else currentStreak = 0;
+
+        const score = typeof rec.sparring === 'number' && rec.sparring >= 1 && rec.sparring <= 10 ? rec.sparring : null;
+        if (score !== null) {
+          sparringSum += score;
+          sparringCount++;
+          if (score > bestSparring) bestSparring = score;
+        }
+
+        // Running cumulative attendance consistency % at this date
+        const runningPct = Math.round(((presentCount + lateCount) / totalLogged) * 100);
+
+        history.push({
+          date: dateIso,
+          status: rec.status,
+          attended,
+          sparring: score,
+          runningConsistency: runningPct,
+          tags: Array.isArray(rec.tags) ? rec.tags : [],
+          note: rec.note || ''
+        });
+      });
+
+      const attendancePct = totalLogged > 0 ? Math.round(((presentCount + lateCount) / totalLogged) * 100) : 0;
+      const avgSparring = sparringCount > 0 ? Number((sparringSum / sparringCount).toFixed(1)) : null;
+
+      return {
+        totalLogged,
+        presentCount,
+        lateCount,
+        absentCount,
+        attendancePct,
+        avgSparring,
+        sparringCount,
+        bestSparring,
+        currentStreak,
+        history
+      };
+    }
+
+    function updateSidebarSnapshot() {
+      const countEl = document.getElementById('sidebarStudentCount');
+      const attendEl = document.getElementById('sidebarAvgAttend');
+      const sparEl = document.getElementById('sidebarAvgSpar');
+
+      const n = state.students.length;
+      if (countEl) countEl.textContent = `${n} ${n === 1 ? 'student' : 'students'}`;
+
+      if (!n) {
+        if (attendEl) attendEl.textContent = '0%';
+        if (sparEl) sparEl.textContent = '—';
+        return;
+      }
+
+      let attendSum = 0, attendWithData = 0;
+      let sparSum = 0, sparWithData = 0;
+      state.students.forEach(s => {
+        const st = computeStudentStats(s.id);
+        if (st.totalLogged > 0) { attendSum += st.attendancePct; attendWithData++; }
+        if (st.avgSparring !== null) { sparSum += st.avgSparring; sparWithData++; }
+      });
+
+      if (attendEl) attendEl.textContent = attendWithData ? `${Math.round(attendSum / attendWithData)}%` : '0%';
+      if (sparEl) sparEl.textContent = sparWithData ? `${(sparSum / sparWithData).toFixed(1)}/10` : '—';
+    }
+
+    /* =========================================================================
+       4. THEME & NAVIGATION
+       ========================================================================= */
+    function applyDarkModeFromStorage() {
+      const isDark = localStorage.getItem(DARK_KEY) === '1';
+      document.documentElement.classList.toggle('dark', isDark);
+    }
+
+    function toggleDarkMode() {
+      const isDark = !document.documentElement.classList.contains('dark');
+      document.documentElement.classList.toggle('dark', isDark);
+      localStorage.setItem(DARK_KEY, isDark ? '1' : '0');
+      if (currentTab === 'analytics') renderCurrentTab();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.className = `nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition ${
+          active
+            ? 'bg-slate-900 dark:bg-rose-600 text-white shadow-sm'
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+        }`;
+      });
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.className = `nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold transition ${
+          active
+            ? 'bg-slate-900 dark:bg-rose-600 text-white'
+            : 'text-slate-500 dark:text-slate-400'
+        }`;
+      });
+      renderCurrentTab();
+    }
+
+    function destroyCharts() {
+      if (attendanceChart) { attendanceChart.destroy(); attendanceChart = null; }
+      if (sparringChart) { sparringChart.destroy(); sparringChart = null; }
+      if (overviewChart) { overviewChart.destroy(); overviewChart = null; }
+    }
+
+    function renderCurrentTab() {
+      destroyCharts();
+      updateSidebarSnapshot();
+      if (currentTab === 'rollcall') renderRollCallView();
+      else if (currentTab === 'students') renderStudentsView();
+      else if (currentTab === 'analytics') renderAnalyticsView();
+    }
+
+    /* =========================================================================
+       5. TAB 1: DAILY ROLL CALL (ATTENDANCE + SPARRING 1–10)
+       ========================================================================= */
+    function changeRollCallDate(iso) {
+      if (!iso) return;
+      selectedDate = iso;
+      renderRollCallView();
+    }
+
+    function shiftRollCallDate(delta) {
+      const d = parseISO(selectedDate);
+      d.setDate(d.getDate() + delta);
+      selectedDate = toISO(d);
+      renderRollCallView();
+    }
+
+    function setRollCallFilterLevel(lvl) {
+      rollCallFilterLevel = lvl;
+      renderRollCallView();
+    }
+
+    function setRollCallSearch(val) {
+      rollCallSearch = val;
+      renderRollCallView();
+    }
+
+    function ensureDayRecord(dateIso, studentId) {
+      if (!state.records[dateIso]) state.records[dateIso] = {};
+      if (!state.records[dateIso][studentId]) {
+        state.records[dateIso][studentId] = { status: '', sparring: null, tags: [], note: '' };
+      }
+      return state.records[dateIso][studentId];
+    }
+
+    function setAttendanceStatus(studentId, status) {
+      const rec = ensureDayRecord(selectedDate, studentId);
+      rec.status = rec.status === status ? '' : status;
+      if (rec.status === 'absent') {
+        rec.sparring = null; // Clear sparring score if marked absent
+      }
+      saveState();
+      renderRollCallView();
+    }
+
+    function setSparringScore(studentId, score) {
+      const rec = ensureDayRecord(selectedDate, studentId);
+      // Automatically mark Present if coach assigns a sparring score
+      if (!rec.status || rec.status === 'absent') rec.status = 'present';
+      rec.sparring = rec.sparring === score ? null : score;
+      saveState();
+      renderRollCallView();
+    }
+
+    function markAllPresent() {
+      if (!state.students.length) {
+        showToast('Add students first before marking attendance.', 'error');
+        return;
+      }
+      state.students.forEach(s => {
+        if (rollCallFilterLevel !== 'All' && s.level !== rollCallFilterLevel) return;
+        const rec = ensureDayRecord(selectedDate, s.id);
+        if (!rec.status) rec.status = 'present';
+      });
+      saveState();
+      renderRollCallView();
+      showToast('Unmarked students set to Present!', 'success');
+    }
+
+    function openSessionNoteModal(studentId) {
+      const stu = state.students.find(s => s.id === studentId);
+      if (!stu) return;
+      const rec = state.records[selectedDate]?.[studentId] || { status: '', sparring: null, tags: [], note: '' };
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div>
+              <h2 class="text-lg font-bold">${escapeHtml(stu.name)} — Session Notes</h2>
+              <p class="text-xs text-slate-500">${formatLongDate(selectedDate)}</p>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg">✕</button>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 mb-2">Sparring Focus Tags</p>
+              <div class="flex flex-wrap gap-1.5" id="modalTagWrap">
+                ${SPARRING_TAGS.map(tag => {
+                  const active = (rec.tags || []).includes(tag);
+                  return `<button type="button" data-tag="${escapeHtml(tag)}" onclick="this.classList.toggle('bg-rose-600'); this.classList.toggle('text-white'); this.classList.toggle('border-rose-600'); this.dataset.selected = this.dataset.selected === '1' ? '0' : '1';" data-selected="${active ? '1' : '0'}" class="px-2.5 py-1 rounded-full text-xs border transition ${active ? 'bg-rose-600 text-white border-rose-600' : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">${escapeHtml(tag)}</button>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Coach Feedback / Sparring Notes</label>
+              <textarea id="sessionNoteInput" rows="4" placeholder="e.g., Great jab timing, kept guard high in round 3, needs work on lateral exits..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">${escapeHtml(rec.note || '')}</textarea>
+            </div>
+
+            <div class="flex gap-2 justify-end pt-2">
+              <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancel</button>
+              <button onclick="saveSessionNote('${studentId}')" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold hover:opacity-90">Save Feedback</button>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveSessionNote(studentId) {
+      const rec = ensureDayRecord(selectedDate, studentId);
+      const tags = [];
+      document.querySelectorAll('#modalTagWrap button').forEach(btn => {
+        if (btn.dataset.selected === '1') tags.push(btn.dataset.tag);
+      });
+      rec.tags = tags;
+      rec.note = (document.getElementById('sessionNoteInput')?.value || '').trim();
+      saveState();
+      closeModal();
+      renderRollCallView();
+      showToast('Session feedback saved!', 'success');
+    }
+
+    function renderRollCallView() {
+      const container = document.getElementById('mainContent');
+      if (!container) return;
+
+      const dayRecords = state.records[selectedDate] || {};
+      const filtered = state.students.filter(s => {
+        const matchLevel = rollCallFilterLevel === 'All' || s.level === rollCallFilterLevel;
+        const matchSearch = !rollCallSearch.trim() || s.name.toLowerCase().includes(rollCallSearch.trim().toLowerCase());
+        return matchLevel && matchSearch;
+      });
+
+      // Summary counts for selectedDate
+      let presentToday = 0, absentToday = 0, lateToday = 0, sparSum = 0, sparCount = 0;
+      state.students.forEach(s => {
+        const r = dayRecords[s.id];
+        if (!r) return;
+        if (r.status === 'present') presentToday++;
+        else if (r.status === 'late') lateToday++;
+        else if (r.status === 'absent') absentToday++;
+        if (typeof r.sparring === 'number') { sparSum += r.sparring; sparCount++; }
+      });
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- Header & Date Selector -->
+          <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs uppercase tracking-widest font-bold text-rose-600 dark:text-rose-400">Training Session</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">${formatLongDate(selectedDate)}</h2>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="shiftRollCallDate(-1)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold">← Prev</button>
+              <input type="date" value="${selectedDate}" onchange="changeRollCallDate(this.value)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold" />
+              <button onclick="shiftRollCallDate(1)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold">Next →</button>
+              <button onclick="changeRollCallDate('${toISO(new Date())}')" class="px-3 py-2 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold">Today</button>
+            </div>
+          </div>
+
+          <!-- Daily KPI Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <p class="text-xs text-slate-500">Present</p>
+              <p class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">${presentToday}</p>
+            </div>
+            <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <p class="text-xs text-slate-500">Late</p>
+              <p class="text-2xl font-extrabold text-amber-500 mt-1">${lateToday}</p>
+            </div>
+            <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <p class="text-xs text-slate-500">Absent</p>
+              <p class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">${absentToday}</p>
+            </div>
+            <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <p class="text-xs text-slate-500">Avg Sparring Today</p>
+              <p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">${sparCount ? `${(sparSum / sparCount).toFixed(1)}<span class="text-xs font-medium text-slate-400">/10</span>` : '—'}</p>
+            </div>
+          </div>
+
+          <!-- Filter & Quick Action Bar -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 flex-1">
+              <input type="text" value="${escapeHtml(rollCallSearch)}" oninput="setRollCallSearch(this.value)" placeholder="Search student name..." class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-carddark text-xs flex-1 min-w-[180px] focus:outline-none focus:ring-2 focus:ring-rose-500" />
+              <select onchange="setRollCallFilterLevel(this.value)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-carddark text-xs font-medium">
+                <option value="All" ${rollCallFilterLevel === 'All' ? 'selected' : ''}>All Levels</option>
+                ${LEVELS.map(l => `<option value="${l}" ${rollCallFilterLevel === l ? 'selected' : ''}>${l}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="markAllPresent()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">✓ Mark All Present</button>
+              <button onclick="openStudentModal()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold hover:opacity-90 transition">+ Add Student</button>
+            </div>
+          </div>
+
+          <!-- Student Attendance & Sparring Cards -->
+          ${state.students.length === 0 ? `
+            <div class="bg-white dark:bg-carddark border border-dashed border-slate-300 dark:border-slate-700 rounded-3xl p-10 text-center space-y-4">
+              <div class="text-4xl">🥊</div>
+              <h3 class="text-lg font-bold">No students in your roster yet</h3>
+              <p class="text-xs text-slate-500 max-w-md mx-auto">Add your students to start tracking daily attendance and 1–10 sparring performance, or load sample academy data to preview the graphs.</p>
+              <div class="flex flex-wrap justify-center gap-2 pt-2">
+                <button onclick="openStudentModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold">+ Add First Student</button>
+                <button onclick="loadDemoData()" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">✨ Load Demo Academy</button>
+              </div>
+            </div>
+          ` : `
+            <div class="space-y-3">
+              ${filtered.length === 0 ? `<p class="text-center text-xs text-slate-500 py-8">No students match your filter.</p>` : ''}
+              ${filtered.map(stu => {
+                const rec = dayRecords[stu.id] || { status: '', sparring: null, tags: [], note: '' };
+                const stats = computeStudentStats(stu.id);
+                const isAbsent = rec.status === 'absent';
+                const initial = (stu.name[0] || 'S').toUpperCase();
+
+                return `
+                  <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                      <!-- Student Identity -->
+                      <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 font-bold text-sm flex items-center justify-center shrink-0 text-slate-700 dark:text-slate-200">
+                          ${initial}
+                        </div>
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <h3 class="font-bold text-sm sm:text-base truncate">${escapeHtml(stu.name)}</h3>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">${escapeHtml(stu.level)}</span>
+                            ${stu.weightClass ? `<span class="text-[10px] text-slate-400">${escapeHtml(stu.weightClass)}</span>` : ''}
+                          </div>
+                          <p class="text-[11px] text-slate-500 mt-0.5">
+                            Overall: <strong class="text-emerald-600 dark:text-emerald-400">${stats.attendancePct}%</strong> attend •
+                            Avg Sparring: <strong class="text-rose-600 dark:text-rose-400">${stats.avgSparring !== null ? stats.avgSparring + '/10' : '—'}</strong>
+                          </p>
+                        </div>
+                      </div>
+
+                      <!-- Attendance Buttons + Quick Actions -->
+                      <div class="flex flex-wrap items-center gap-2">
+                        <div class="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 p-1 bg-slate-50 dark:bg-slate-900">
+                          <button onclick="setAttendanceStatus('${stu.id}', 'present')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${rec.status === 'present' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">Present</button>
+                          <button onclick="setAttendanceStatus('${stu.id}', 'late')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${rec.status === 'late' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">Late</button>
+                          <button onclick="setAttendanceStatus('${stu.id}', 'absent')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${rec.status === 'absent' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">Absent</button>
+                        </div>
+
+                        <button onclick="openSessionNoteModal('${stu.id}')" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition" title="Add sparring notes">
+                          📝 ${rec.note || (rec.tags && rec.tags.length) ? 'Edit Note' : 'Note'}
+                        </button>
+                        <button onclick="viewStudentGraphs('${stu.id}')" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition" title="View Graphs">
+                          📈
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- Sparring Performance Selector (1 to 10) -->
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${isAbsent ? 'opacity-40 pointer-events-none' : ''}">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">🥊 Sparring Score (1–10):</span>
+                        <span class="text-xs font-extrabold ${rec.sparring ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'}">${rec.sparring ? `${rec.sparring} / 10` : 'Not rated'}</span>
+                      </div>
+                      <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
+                        ${[1,2,3,4,5,6,7,8,9,10].map(pt => {
+                          const active = rec.sparring === pt;
+                          const colorClass = active
+                            ? (pt >= 8 ? 'bg-emerald-600 text-white border-emerald-600' : pt >= 5 ? 'bg-amber-500 text-white border-amber-500' : 'bg-rose-600 text-white border-rose-600')
+                            : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-rose-400';
+                          return `<button type="button" onclick="setSparringScore('${stu.id}', ${pt})" class="w-full sm:w-8 h-8 rounded-lg border text-xs font-bold transition ${colorClass}">${pt}</button>`;
+                        }).join('')}
+                      </div>
+                    </div>
+
+                    ${(rec.note || (rec.tags && rec.tags.length)) ? `
+                      <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        ${(rec.tags || []).map(t => `<span class="px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 font-medium">${escapeHtml(t)}</span>`).join('')}
+                        ${rec.note ? `<span class="italic">“${escapeHtml(rec.note)}”</span>` : ''}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       6. TAB 2: STUDENTS ROSTER (ADD / EDIT / DELETE)
+       ========================================================================= */
+    function openStudentModal(studentId = null) {
+      const stu = studentId ? state.students.find(s => s.id === studentId) : null;
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+            <h2 class="text-lg font-bold">${stu ? 'Edit Student' : 'Add New Student'}</h2>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg">✕</button>
+          </div>
+          <form onsubmit="saveStudent(event, '${stu ? stu.id : ''}')" class="space-y-3.5 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-500 mb-1">Full Name *</label>
+              <input id="stuNameInput" type="text" required value="${escapeHtml(stu?.name || '')}" placeholder="e.g., Aarav Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-500 mb-1">Level / Batch</label>
+                <select id="stuLevelInput" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+                  ${LEVELS.map(l => `<option value="${l}" ${stu?.level === l ? 'selected' : ''}>${l}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-500 mb-1">Weight Class / Group</label>
+                <input id="stuWeightInput" type="text" value="${escapeHtml(stu?.weightClass || '')}" placeholder="e.g., 65 kg / Lightweight" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-500 mb-1">Phone / Contact (Optional)</label>
+              <input id="stuPhoneInput" type="text" value="${escapeHtml(stu?.phone || '')}" placeholder="e.g., +91 98765 43210" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm" />
+            </div>
+            <div class="flex gap-2 justify-end pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 dark:bg-rose-600 text-white font-semibold hover:opacity-90">${stu ? 'Save Changes' : 'Add Student'}</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function saveStudent(e, existingId) {
+      e.preventDefault();
+      const name = (document.getElementById('stuNameInput')?.value || '').trim();
+      const level = document.getElementById('stuLevelInput')?.value || 'Beginner';
+      const weightClass = (document.getElementById('stuWeightInput')?.value || '').trim();
+      const phone = (document.getElementById('stuPhoneInput')?.value || '').trim();
+      if (!name) return;
+
+      if (existingId) {
+        const stu = state.students.find(s => s.id === existingId);
+        if (stu) {
+          stu.name = name;
+          stu.level = level;
+          stu.weightClass = weightClass;
+          stu.phone = phone;
+        }
+        showToast('Student updated!', 'success');
+      } else {
+        const newStu = { id: genId('stu'), name, level, weightClass, phone, joinedAt: toISO(new Date()) };
+        state.students.push(newStu);
+        if (!selectedStudentId) selectedStudentId = newStu.id;
+        showToast(`${name} added to roster!`, 'success');
+      }
+
+      saveState();
+      closeModal();
+      renderCurrentTab();
+    }
+
+    function confirmDeleteStudent(studentId) {
+      const stu = state.students.find(s => s.id === studentId);
+      if (!stu) return;
+      openModal(`
+        <div class="space-y-4">
+          <h2 class="text-lg font-bold text-rose-600 dark:text-rose-400">Remove ${escapeHtml(stu.name)}?</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300">This will remove the student and their attendance &amp; sparring history from CoachDesk.</p>
+          <div class="flex gap-2 justify-end pt-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancel</button>
+            <button onclick="deleteStudent('${studentId}')" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Remove Student</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function deleteStudent(studentId) {
+      state.students = state.students.filter(s => s.id !== studentId);
+      Object.keys(state.records).forEach(dateIso => {
+        if (state.records[dateIso] && state.records[dateIso][studentId]) {
+          delete state.records[dateIso][studentId];
+        }
+      });
+      if (selectedStudentId === studentId) {
+        selectedStudentId = state.students[0]?.id || null;
+      }
+      saveState();
+      closeModal();
+      renderCurrentTab();
+      showToast('Student removed.', 'info');
+    }
+
+    function viewStudentGraphs(studentId) {
+      selectedStudentId = studentId;
+      analyticsMode = 'student';
+      switchTab('analytics');
+    }
+
+    function renderStudentsView() {
+      const container = document.getElementById('mainContent');
+      if (!container) return;
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs uppercase tracking-widest font-bold text-rose-600 dark:text-rose-400">Academy Roster</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">Students (${state.students.length})</h2>
+            </div>
+            <button onclick="openStudentModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold hover:opacity-90 transition">+ Add New Student</button>
+          </div>
+
+          ${state.students.length === 0 ? `
+            <div class="bg-white dark:bg-carddark border border-dashed border-slate-300 dark:border-slate-700 rounded-3xl p-10 text-center space-y-3">
+              <p class="text-sm text-slate-500">Your roster is currently empty.</p>
+              <button onclick="openStudentModal()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold">+ Add First Student</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${state.students.map(stu => {
+                const st = computeStudentStats(stu.id);
+                return `
+                  <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-4">
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-900 dark:bg-slate-800 text-white font-bold flex items-center justify-center shrink-0">
+                          ${escapeHtml((stu.name[0] || 'S').toUpperCase())}
+                        </div>
+                        <div class="min-w-0">
+                          <h3 class="font-bold text-base truncate">${escapeHtml(stu.name)}</h3>
+                          <p class="text-xs text-slate-500">${escapeHtml(stu.level)}${stu.weightClass ? ` • ${escapeHtml(stu.weightClass)}` : ''}</p>
+                          ${stu.phone ? `<p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(stu.phone)}</p>` : ''}
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-1">
+                        <button onclick="openStudentModal('${stu.id}')" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs" title="Edit">✎</button>
+                        <button onclick="confirmDeleteStudent('${stu.id}')" class="p-2 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-500 text-xs" title="Remove">✕</button>
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                      <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 text-center">
+                        <p class="text-[10px] text-slate-500">Attendance</p>
+                        <p class="text-base font-extrabold text-emerald-600 dark:text-emerald-400">${st.attendancePct}%</p>
+                      </div>
+                      <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 text-center">
+                        <p class="text-[10px] text-slate-500">Avg Sparring</p>
+                        <p class="text-base font-extrabold text-rose-600 dark:text-rose-400">${st.avgSparring !== null ? `${st.avgSparring}/10` : '—'}</p>
+                      </div>
+                      <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 text-center">
+                        <p class="text-[10px] text-slate-500">Streak</p>
+                        <p class="text-base font-extrabold text-amber-500">${st.currentStreak}d</p>
+                      </div>
+                    </div>
+
+                    <button onclick="viewStudentGraphs('${stu.id}')" class="w-full py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition">
+                      📈 View Consistency &amp; Sparring Graphs
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       7. TAB 3: PERFORMANCE & ATTENDANCE CONSISTENCY GRAPHS
+       ========================================================================= */
+    function setAnalyticsMode(mode) {
+      analyticsMode = mode;
+      renderAnalyticsView();
+    }
+
+    function setAnalyticsStudent(id) {
+      selectedStudentId = id;
+      renderAnalyticsView();
+    }
+
+    function renderAnalyticsView() {
+      const container = document.getElementById('mainContent');
+      if (!container) return;
+
+      if (!state.students.length) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-carddark border border-dashed border-slate-300 dark:border-slate-700 rounded-3xl p-10 text-center space-y-4">
+            <div class="text-4xl">📈</div>
+            <h2 class="text-lg font-bold">No performance data yet</h2>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">Add students and log a few attendance &amp; sparring sessions—or click Demo Data to see live attendance consistency and sparring graphs.</p>
+            <button onclick="loadDemoData()" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold">✨ Load Demo Academy Data</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (!selectedStudentId || !state.students.some(s => s.id === selectedStudentId)) {
+        selectedStudentId = state.students[0].id;
+      }
+
+      const activeStudent = state.students.find(s => s.id === selectedStudentId);
+      const st = computeStudentStats(activeStudent.id);
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- Header & Mode Switcher -->
+          <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs uppercase tracking-widest font-bold text-rose-600 dark:text-rose-400">Performance Insights</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">Attendance &amp; Sparring Graphs</h2>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 p-1 bg-slate-50 dark:bg-slate-900">
+                <button onclick="setAnalyticsMode('student')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${analyticsMode === 'student' ? 'bg-slate-900 dark:bg-rose-600 text-white' : 'text-slate-600 dark:text-slate-400'}">Individual Student</button>
+                <button onclick="setAnalyticsMode('overview')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${analyticsMode === 'overview' ? 'bg-slate-900 dark:bg-rose-600 text-white' : 'text-slate-600 dark:text-slate-400'}">All Students Comparison</button>
+              </div>
+              ${analyticsMode === 'student' ? `
+                <select onchange="setAnalyticsStudent(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold">
+                  ${state.students.map(s => `<option value="${s.id}" ${s.id === selectedStudentId ? 'selected' : ''}>${escapeHtml(s.name)} (${escapeHtml(s.level)})</option>`).join('')}
+                </select>
+              ` : ''}
+            </div>
+          </div>
+
+          ${analyticsMode === 'student' ? `
+            <!-- Student KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+              <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+                <p class="text-[11px] text-slate-500">Attendance Consistency</p>
+                <p class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">${st.attendancePct}%</p>
+              </div>
+              <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+                <p class="text-[11px] text-slate-500">Sessions Attended</p>
+                <p class="text-2xl font-extrabold mt-1">${st.presentCount + st.lateCount}<span class="text-xs font-medium text-slate-400">/${st.totalLogged}</span></p>
+              </div>
+              <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+                <p class="text-[11px] text-slate-500">Attendance Streak</p>
+                <p class="text-2xl font-extrabold text-amber-500 mt-1">${st.currentStreak} <span class="text-xs font-medium text-slate-400">sessions</span></p>
+              </div>
+              <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+                <p class="text-[11px] text-slate-500">Avg Sparring Score</p>
+                <p class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">${st.avgSparring !== null ? `${st.avgSparring}<span class="text-xs font-medium text-slate-400">/10</span>` : '—'}</p>
+              </div>
+              <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4 col-span-2 lg:col-span-1">
+                <p class="text-[11px] text-slate-500">Best Sparring</p>
+                <p class="text-2xl font-extrabold mt-1">${st.bestSparring ? `${st.bestSparring}/10` : '—'}</p>
+              </div>
+            </div>
+
+            <!-- Two Main Graphs: Attendance Consistency & Sparring Performance -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 space-y-3">
+                <div>
+                  <h3 class="text-base font-bold">Attendance Consistency Over Time (%)</h3>
+                  <p class="text-[11px] text-slate-500">Rolling attendance % &amp; daily session status for ${escapeHtml(activeStudent.name)}</p>
+                </div>
+                <div class="h-64 relative"><canvas id="attendanceConsistencyCanvas"></canvas></div>
+              </div>
+
+              <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 space-y-3">
+                <div>
+                  <h3 class="text-base font-bold">Sparring Performance (1–10)</h3>
+                  <p class="text-[11px] text-slate-500">Hover any point to read session focus tags &amp; coach notes</p>
+                </div>
+                <div class="h-64 relative"><canvas id="sparringPerformanceCanvas"></canvas></div>
+              </div>
+            </div>
+
+            <!-- Recent Session Log Table -->
+            <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 space-y-3 overflow-x-auto">
+              <h3 class="text-base font-bold">Session History — ${escapeHtml(activeStudent.name)}</h3>
+              ${st.history.length === 0 ? `<p class="text-xs text-slate-500 py-4">No sessions logged for this student yet.</p>` : `
+                <table class="w-full min-w-[540px] text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                      <th class="py-2.5 pr-3">Date</th>
+                      <th class="py-2.5 px-3">Attendance</th>
+                      <th class="py-2.5 px-3">Sparring</th>
+                      <th class="py-2.5 pl-3">Tags &amp; Coach Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
+                    ${[...st.history].reverse().map(row => {
+                      const badge = row.status === 'present'
+                        ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold">Present</span>'
+                        : row.status === 'late'
+                        ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-semibold">Late</span>'
+                        : '<span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-semibold">Absent</span>';
+                      return `
+                        <tr>
+                          <td class="py-2.5 pr-3 font-medium">${formatShortDate(row.date)} <span class="text-slate-400">(${row.date.slice(0,4)})</span></td>
+                          <td class="py-2.5 px-3">${badge}</td>
+                          <td class="py-2.5 px-3 font-bold ${row.sparring ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'}">${row.sparring ? `${row.sparring} / 10` : '—'}</td>
+                          <td class="py-2.5 pl-3 text-slate-600 dark:text-slate-300">
+                            ${row.tags.map(t => `<span class="inline-block mr-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px]">${escapeHtml(t)}</span>`).join('')}
+                            ${escapeHtml(row.note)}
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              `}
+            </div>
+          ` : `
+            <!-- ALL STUDENTS COMPARISON VIEW -->
+            <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 space-y-3">
+              <div>
+                <h3 class="text-base font-bold">Academy Comparison: Attendance Consistency (%) vs. Avg Sparring Score (1–10)</h3>
+                <p class="text-[11px] text-slate-500">Quickly spot your most consistent athletes and top sparring performers side by side.</p>
+              </div>
+              <div class="h-80 relative"><canvas id="overviewComparisonCanvas"></canvas></div>
+            </div>
+          `}
+        </div>
+      `;
+
+      if (analyticsMode === 'student') {
+        drawStudentCharts(st);
+      } else {
+        drawOverviewChart();
+      }
+    }
+
+    function drawStudentCharts(st) {
+      if (typeof Chart === 'undefined') return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.07)';
+      const tickColor = isDark ? '#94a3b8' : '#64748b';
+
+      const labels = st.history.map(h => formatShortDate(h.date));
+      const consistencySeries = st.history.map(h => h.runningConsistency);
+      const statusColors = st.history.map(h =>
+        h.status === 'present' ? '#10b981' : h.status === 'late' ? '#f59e0b' : '#e11d48'
+      );
+
+      // 1. Attendance Consistency Chart
+      const ctx1 = document.getElementById('attendanceConsistencyCanvas')?.getContext('2d');
+      if (ctx1) {
+        attendanceChart = new Chart(ctx1, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Consistency %',
+              data: consistencySeries,
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.14)',
+              fill: true,
+              tension: 0.3,
+              pointBackgroundColor: statusColors,
+              pointBorderColor: statusColors,
+              pointRadius: 5,
+              pointHoverRadius: 7
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { min: 0, max: 100, ticks: { color: tickColor, callback: v => `${v}%` }, grid: { color: gridColor } },
+              x: { ticks: { color: tickColor }, grid: { display: false } }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  afterLabel: (ctx) => {
+                    const row = st.history[ctx.dataIndex];
+                    return row ? `Session: ${row.status.toUpperCase()}` : '';
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // 2. Sparring Performance Chart (1–10)
+      const sparringSeries = st.history.map(h => h.sparring);
+      const ctx2 = document.getElementById('sparringPerformanceCanvas')?.getContext('2d');
+      if (ctx2) {
+        sparringChart = new Chart(ctx2, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Sparring Score',
+              data: sparringSeries,
+              borderColor: '#e11d48',
+              backgroundColor: 'rgba(225, 29, 72, 0.14)',
+              fill: true,
+              tension: 0.35,
+              spanGaps: true,
+              pointRadius: 5,
+              pointHoverRadius: 7,
+              pointBackgroundColor: '#e11d48'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { min: 0, max: 10, ticks: { stepSize: 1, color: tickColor }, grid: { color: gridColor } },
+              x: { ticks: { color: tickColor }, grid: { display: false } }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  afterLabel: (ctx) => {
+                    const row = st.history[ctx.dataIndex];
+                    if (!row) return '';
+                    const lines = [];
+                    if (row.tags.length) lines.push(`Focus: ${row.tags.join(', ')}`);
+                    if (row.note) lines.push(`Note: ${row.note}`);
+                    return lines;
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function drawOverviewChart() {
+      if (typeof Chart === 'undefined') return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.07)';
+      const tickColor = isDark ? '#94a3b8' : '#64748b';
+
+      const labels = state.students.map(s => s.name);
+      const attendData = state.students.map(s => computeStudentStats(s.id).attendancePct);
+      const sparData = state.students.map(s => computeStudentStats(s.id).avgSparring || 0);
+
+      const ctx = document.getElementById('overviewComparisonCanvas')?.getContext('2d');
+      if (ctx) {
+        overviewChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Attendance Consistency (%)',
+                data: attendData,
+                backgroundColor: '#10b981',
+                borderRadius: 6,
+                yAxisID: 'y'
+              },
+              {
+                label: 'Avg Sparring Score (1–10)',
+                data: sparData,
+                backgroundColor: '#e11d48',
+                borderRadius: 6,
+                yAxisID: 'y1'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { type: 'linear', position: 'left', min: 0, max: 100, ticks: { color: tickColor, callback: v => `${v}%` }, grid: { color: gridColor } },
+              y1: { type: 'linear', position: 'right', min: 0, max: 10, ticks: { stepSize: 2, color: tickColor, callback: v => `${v}/10` }, grid: { drawOnChartArea: false } },
+              x: { ticks: { color: tickColor }, grid: { display: false } }
+            },
+            plugins: {
+              legend: { labels: { color: tickColor } }
+            }
+          }
+        });
+      }
+    }
+
+    /* =========================================================================
+       8. DEMO DATA, BACKUP / RESTORE, RESET & MOBILE TOOLS
+       ========================================================================= */
+    function loadDemoData() {
+      const demoStudents = [
+        { id: 'stu_1', name: 'Aarav Verma', level: 'Advanced', weightClass: '70 kg', phone: '+91 98100 11223', joinedAt: '2026-09-01' },
+        { id: 'stu_2', name: 'Riya Deshmukh', level: 'Intermediate', weightClass: '58 kg', phone: '+91 98220 33445', joinedAt: '2026-10-12' },
+        { id: 'stu_3', name: 'Kabir Nair', level: 'Pro / Fighter', weightClass: '77 kg', phone: '+91 98330 55667', joinedAt: '2026-06-15' },
+        { id: 'stu_4', name: 'Meera Joshi', level: 'Beginner', weightClass: '54 kg', phone: '+91 98440 77889', joinedAt: '2026-11-20' }
+      ];
+
+      const demoRecords = {};
+      const today = new Date();
+      const notesPool = [
+        'Sharp jab and clean distance control.',
+        'Good guard discipline under pressure.',
+        'Strong cardio through all sparring rounds.',
+        'Dropped hands slightly in round 3 — remind to reset.',
+        'Excellent footwork and counter timing!'
+      ];
+
+      // Generate 12 recent training days
+      for (let i = 11; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i * 2);
+        const iso = toISO(d);
+        demoRecords[iso] = {};
+
+        demoStudents.forEach((s, idx) => {
+          const absent = (i + idx) % 5 === 0 && idx !== 2;
+          const late = !absent && (i + idx) % 7 === 0;
+          const status = absent ? 'absent' : late ? 'late' : 'present';
+          // Progressive improvement curve for sparring scores
+          const base = idx === 2 ? 7 : idx === 0 ? 6 : idx === 1 ? 5 : 4;
+          const progress = Math.floor((11 - i) / 4);
+          const score = absent ? null : Math.min(10, Math.max(1, base + progress + ((i + idx) % 2)));
+
+          demoRecords[iso][s.id] = {
+            status,
+            sparring: score,
+            tags: absent ? [] : [SPARRING_TAGS[(i + idx) % SPARRING_TAGS.length]],
+            note: absent ? '' : notesPool[(i + idx) % notesPool.length]
+          };
+        });
+      }
+
+      state.students = demoStudents;
+      state.records = demoRecords;
+      selectedStudentId = demoStudents[0].id;
+      selectedDate = toISO(today);
+      saveState();
+      renderCurrentTab();
+      showToast('Demo academy loaded with 12 training sessions!', 'success');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `coachdesk-backup-${toISO(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON downloaded!', 'success');
+    }
+
+    function triggerImportJSON() {
+      document.getElementById('importJsonInput')?.click();
+    }
+
+    function handleImportJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.students)) throw new Error('Invalid format');
+          state = {
+            ...createEmptyState(),
+            ...parsed,
+            records: parsed.records || {}
+          };
+          selectedStudentId = state.students[0]?.id || null;
+          saveState();
+          renderCurrentTab();
+          showToast('Academy data restored!', 'success');
+        } catch (err) {
+          showToast('Invalid CoachDesk backup file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function confirmResetAll() {
+      openModal(`
+        <div class="space-y-4">
+          <h2 class="text-lg font-bold text-rose-600 dark:text-rose-400">🗑 Reset All CoachDesk Data?</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300">This will permanently clear all students, attendance records, and sparring scores on this device.</p>
+          <div class="flex gap-2 justify-end pt-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancel</button>
+            <button onclick="executeResetAll()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Yes, Reset All</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function executeResetAll() {
+      state = createEmptyState();
+      selectedStudentId = null;
+      saveState();
+      closeModal();
+      renderCurrentTab();
+      showToast('All data cleared.', 'info');
+    }
+
+    function openMobileToolsModal() {
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+            <h2 class="text-base font-bold">CoachDesk Tools</h2>
+            <button onclick="closeModal()" class="text-slate-400">✕</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="closeModal(); exportBackupJSON();" class="py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">⬇ Backup JSON</button>
+            <button onclick="closeModal(); triggerImportJSON();" class="py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">⬆ Restore JSON</button>
+            <button onclick="closeModal(); loadDemoData();" class="py-2.5 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold">✨ Demo Data</button>
+            <button onclick="closeModal(); confirmResetAll();" class="py-2.5 rounded-xl border border-rose-300 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 text-xs font-semibold">🗑 Reset All</button>
+          </div>
+        </div>
+      `);
+    }
+
+    /* =========================================================================
+       9. BOOTSTRAP
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      applyDarkModeFromStorage();
+      loadState();
+      switchTab('rollcall');
+    });
+  </script>
+</body>
+</html>
