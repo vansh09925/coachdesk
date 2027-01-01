@@ -3,20 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CoachDesk — Attendance &amp; Sparring Tracker</title>
-  <meta name="theme-color" content="#0f172a" />
+  <title>1% Better — 2027 Living Planner</title>
+  <meta name="theme-color" content="#1f3a2e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="CoachDesk" />
+  <meta name="apple-mobile-web-app-title" content="1% Better" />
 
-  <!-- Inline SVG App Icon & Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%230f172a'/%3E%3Cpath d='M60 22 L92 34 V60 C92 80 78 94 60 100 C42 94 28 80 28 60 V34 Z' fill='none' stroke='%23e11d48' stroke-width='6' stroke-linejoin='round'/%3E%3Cpath d='M46 60 L56 70 L76 48' fill='none' stroke='%23ffffff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%230f172a'/%3E%3Cpath d='M60 22 L92 34 V60 C92 80 78 94 60 100 C42 94 28 80 28 60 V34 Z' fill='none' stroke='%23e11d48' stroke-width='6' stroke-linejoin='round'/%3E%3Cpath d='M46 60 L56 70 L76 48' fill='none' stroke='%23ffffff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <!-- Logo #2: The Checked Ledger (Favicon & App Icon) -->
+  <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%231f3a2e'/%3E%3Cpath d='M24 38 C36 33, 50 34, 60 40 C70 34, 84 33, 96 38 L96 86 C84 81, 70 82, 60 88 C50 82, 36 81, 24 86 Z' fill='none' stroke='%23fcfaf5' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cline x1='60' y1='40' x2='60' y2='88' stroke='%23b08d57' stroke-width='2.5'/%3E%3Cline x1='33' y1='52' x2='51' y2='52' stroke='%23d6b984' stroke-width='2.5' stroke-linecap='round' opacity='0.8'/%3E%3Cline x1='33' y1='62' x2='51' y2='62' stroke='%23d6b984' stroke-width='2.5' stroke-linecap='round' opacity='0.8'/%3E%3Cline x1='33' y1='72' x2='46' y2='72' stroke='%23d6b984' stroke-width='2.5' stroke-linecap='round' opacity='0.8'/%3E%3Cpath d='M69 63 L76 70 L89 53' fill='none' stroke='%23d6b984' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 
-  <!-- Typography: Inter -->
+  <!-- Typography: Playfair Display & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS & Chart.js -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -29,13 +28,21 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
           },
           colors: {
-            slatebg: '#f8fafc',
-            obsidian: '#0b1120',
-            carddark: '#111827',
-            accent: '#e11d48',
-            'accent-hover': '#be123c',
+            parchment: 'var(--c-parchment)',
+            cream: 'var(--c-cream)',
+            linen: 'var(--c-linen)',
+            ink: 'var(--c-ink)',
+            sepia: 'var(--c-sepia)',
+            forest: 'var(--c-primary)',
+            'forest-light': 'var(--c-primary-light)',
+            brass: 'var(--c-accent)',
+            'brass-light': 'var(--c-accent-light)',
+            burgundy: 'var(--c-burgundy)',
+            mahogany: '#1c1917',
+            espresso: '#141210',
           }
         }
       }
@@ -43,68 +50,129 @@
   </script>
 
   <style>
+    :root {
+      --c-parchment: #f5f0e6;
+      --c-cream: #fcfaf5;
+      --c-linen: #e5dccb;
+      --c-ink: #241f1c;
+      --c-sepia: #6b5e53;
+      --c-primary: #1f3a2e;
+      --c-primary-light: #2d5242;
+      --c-accent: #b08d57;
+      --c-accent-light: #d6b984;
+      --c-burgundy: #7a2e2e;
+    }
+
     body {
       font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--c-parchment);
+      color: var(--c-ink);
       -webkit-tap-highlight-color: transparent;
     }
-    .custom-scroll::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .dark body {
+      background-color: #141210;
+      color: #ede7dd;
     }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.4);
-      border-radius: 9999px;
+
+    .classic-card {
+      box-shadow: 0 4px 20px -2px rgba(36, 31, 28, 0.06), 0 1px 3px rgba(36, 31, 28, 0.04);
     }
+    .dark .classic-card {
+      box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.45);
+    }
+
+    .planner-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.2rem;
+      height: 1.2rem;
+      border-radius: 0.4rem;
+      border: 1.8px solid var(--c-accent);
+      background: var(--c-cream);
+      cursor: pointer;
+      display: inline-grid;
+      place-content: center;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+    .dark .planner-checkbox {
+      background: #231f1d;
+      border-color: var(--c-accent-light);
+    }
+    .planner-checkbox::before {
+      content: "";
+      width: 0.62rem;
+      height: 0.62rem;
+      transform: scale(0);
+      transition: 0.14s transform ease-in-out;
+      box-shadow: inset 1em 1em #fcfaf5;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    }
+    .planner-checkbox:checked {
+      background-color: var(--c-primary);
+      border-color: var(--c-primary);
+    }
+    .dark .planner-checkbox:checked {
+      background-color: var(--c-accent);
+      border-color: var(--c-accent);
+    }
+    .planner-checkbox:checked::before {
+      transform: scale(1);
+    }
+    .planner-checkbox:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(176, 141, 87, 0.35); border-radius: 9999px; }
   </style>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-obsidian dark:text-slate-100 transition-colors duration-200">
+<body class="min-h-screen transition-colors duration-200">
 
   <!-- Hidden file input for JSON restore -->
   <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" onchange="handleImportJSON(event)" />
 
-  <!-- Toast Notification Container -->
+  <!-- Toast Container -->
   <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2 pointer-events-none"></div>
 
-  <!-- Modal Backdrop (Replaces alert() and confirm()) -->
-  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
-    <div id="modalContent" class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl"></div>
+  <!-- Modal Backdrop (Replaces alert() / confirm()) -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+    <div id="modalContent" class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-700 rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl custom-scroll"></div>
   </div>
 
-  <!-- AUTH SCREEN (Coach Sign-In / Create Account) -->
-  <div id="authScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-50 dark:bg-obsidian">
-    <div class="w-full max-w-md bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-8 shadow-xl space-y-6">
-      <div class="text-center space-y-2">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-900 dark:bg-rose-600 text-white flex items-center justify-center shadow-md">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <path d="m9 12 2 2 4-4"/>
-          </svg>
+  <!-- AUTH / SIGN-IN SCREEN -->
+  <div id="authScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-parchment dark:bg-espresso">
+    <div class="w-full max-w-md bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-8 classic-card space-y-6">
+      <div class="text-center space-y-3">
+        <div id="authLogoSlot" class="w-16 h-16 mx-auto rounded-2xl overflow-hidden shadow-md"></div>
+        <div>
+          <h1 id="authBrandTitle" class="font-serif text-3xl font-bold text-forest dark:text-brass-light">1% Better</h1>
+          <p class="text-xs text-sepia dark:text-stone-400 mt-1">Your living sanctuary for 2027 habits, goals, books &amp; daily growth.</p>
         </div>
-        <h1 class="text-2xl font-extrabold tracking-tight">CoachDesk</h1>
-        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Sign in to automatically save &amp; sync your student attendance and sparring scores across all your devices.</p>
       </div>
 
       <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
         <div id="authNameWrap" class="hidden">
-          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Coach Name</label>
-          <input id="authNameInput" type="text" placeholder="e.g., Coach Vansh" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          <label class="block text-xs font-semibold text-sepia dark:text-stone-400 mb-1">Your Name</label>
+          <input id="authNameInput" type="text" placeholder="e.g., Vansh Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-linen dark:border-stone-700 bg-parchment/50 dark:bg-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-brass" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Email ID</label>
-          <input id="authEmailInput" type="email" required placeholder="coach@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          <label class="block text-xs font-semibold text-sepia dark:text-stone-400 mb-1">Email ID</label>
+          <input id="authEmailInput" type="email" required placeholder="you@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-linen dark:border-stone-700 bg-parchment/50 dark:bg-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-brass" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Password</label>
-          <input id="authPasswordInput" type="password" required minlength="6" placeholder="At least 6 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          <label class="block text-xs font-semibold text-sepia dark:text-stone-400 mb-1">Password</label>
+          <input id="authPasswordInput" type="password" required minlength="6" placeholder="At least 6 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-linen dark:border-stone-700 bg-parchment/50 dark:bg-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-brass" />
         </div>
-        <button id="authSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-slate-900 dark:bg-rose-600 text-white font-semibold text-sm hover:opacity-90 transition shadow-sm">
-          Sign In &amp; Continue
+        <button id="authSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-forest text-cream text-sm font-semibold hover:bg-forest-light transition shadow-sm">
+          Sign In to 1% Better
         </button>
       </form>
 
       <div class="text-center">
-        <button type="button" onclick="toggleAuthMode()" id="authModeToggleBtn" class="text-xs text-rose-600 dark:text-rose-400 font-semibold hover:underline">
-          New coach? Create an account
+        <button type="button" onclick="toggleAuthMode()" id="authModeToggleBtn" class="text-xs font-semibold text-brass hover:underline">
+          Need a cloud account? Create one
         </button>
       </div>
     </div>
@@ -114,128 +182,113 @@
   <div id="appShell" class="hidden min-h-screen flex flex-col lg:flex-row">
 
     <!-- DESKTOP SIDEBAR -->
-    <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-white dark:bg-carddark border-r border-slate-200 dark:border-slate-800 p-5 justify-between z-30">
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-cream dark:bg-mahogany border-r border-linen dark:border-stone-800 p-5 justify-between z-30">
       <div class="space-y-6 overflow-y-auto custom-scroll pr-1">
-        <!-- Coach Profile Card -->
-        <button onclick="openCoachProfileModal()" class="w-full flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-rose-400 transition text-left">
-          <div id="desktopCoachAvatar" class="w-10 h-10 rounded-full bg-slate-900 dark:bg-rose-600 text-white flex items-center justify-center font-bold text-sm shrink-0">C</div>
+        <!-- User Profile Button (Houses Conclusion & Goals) -->
+        <button onclick="openProfileModal()" class="w-full flex items-center gap-3 p-2.5 rounded-2xl bg-parchment/60 dark:bg-stone-900 border border-linen dark:border-stone-800 hover:border-brass transition text-left">
+          <div id="desktopUserAvatar" class="w-10 h-10 rounded-full bg-forest text-cream flex items-center justify-center font-serif font-bold text-sm shrink-0">U</div>
           <div class="min-w-0 flex-1">
-            <p id="desktopCoachName" class="text-xs font-bold truncate">Coach</p>
-            <p id="desktopCoachEmail" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">email@example.com</p>
+            <div class="flex items-center gap-1.5">
+              <p id="desktopUserName" class="text-xs font-bold truncate">Explorer</p>
+              <span id="desktopAdminBadge" class="hidden text-[9px] px-1.5 py-0.5 rounded-full bg-brass text-cream font-bold uppercase tracking-wider">Admin</span>
+            </div>
+            <p id="desktopUserEmail" class="text-[11px] text-sepia dark:text-stone-400 truncate">profile &amp; goals</p>
           </div>
-          <span class="text-slate-400 text-xs">✎</span>
+          <span class="text-sepia text-xs">▾</span>
         </button>
 
-        <!-- Brand Header -->
+        <!-- Brand Logo & Title -->
         <div class="flex items-center gap-3 px-1">
-          <div class="w-11 h-11 rounded-2xl bg-slate-900 dark:bg-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-              <path d="m9 12 2 2 4-4"/>
-            </svg>
-          </div>
+          <div id="desktopLogoSlot" class="w-11 h-11 rounded-xl overflow-hidden shadow-sm shrink-0"></div>
           <div class="min-w-0">
-            <h1 id="desktopAcademyName" class="text-lg font-extrabold tracking-tight truncate">CoachDesk</h1>
-            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Attendance &amp; Sparring Hub</p>
+            <h1 id="desktopBrandTitle" class="font-serif text-xl font-bold text-forest dark:text-brass-light truncate">1% Better</h1>
+            <p id="desktopBrandSub" class="text-[11px] text-sepia dark:text-stone-400 truncate">2027 Living Sanctuary</p>
           </div>
         </div>
 
-        <!-- Main Navigation -->
+        <!-- Navigation -->
         <nav class="space-y-1.5">
-          <button onclick="switchTab('rollcall')" data-nav="rollcall" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition">
-            <span>📋</span> <span>Daily Roll Call</span>
+          <button onclick="switchTab('day')" data-nav="day" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition">
+            <span>🌿</span> <span>Sanctuary &amp; Habits</span>
           </button>
-          <button onclick="switchTab('students')" data-nav="students" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition">
-            <span>🥊</span> <span>Students Roster</span>
+          <button onclick="switchTab('week')" data-nav="week" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition">
+            <span>📅</span> <span>Week &amp; Habits</span>
           </button>
-          <button onclick="switchTab('analytics')" data-nav="analytics" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition">
-            <span>📈</span> <span>Performance Graphs</span>
+          <button onclick="switchTab('books')" data-nav="books" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition">
+            <span>📚</span> <span>Bookshelf</span>
+          </button>
+          <button onclick="switchTab('vault')" data-nav="vault" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition">
+            <span>🗂️</span> <span>Yearly Vault</span>
           </button>
         </nav>
 
-        <!-- Quick Academy Snapshot Card -->
-        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-3">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-semibold text-slate-500 dark:text-slate-400">Academy Snapshot</span>
-            <span id="sidebarStudentCount" class="font-bold text-slate-900 dark:text-white">0 athletes</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div class="p-2.5 rounded-xl bg-white dark:bg-carddark border border-slate-200/80 dark:border-slate-800">
-              <p class="text-[10px] uppercase tracking-wider text-slate-500">Avg Attend</p>
-              <p id="sidebarAvgAttend" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">0%</p>
-            </div>
-            <div class="p-2.5 rounded-xl bg-white dark:bg-carddark border border-slate-200/80 dark:border-slate-800">
-              <p class="text-[10px] uppercase tracking-wider text-slate-500">Avg Sparring</p>
-              <p id="sidebarAvgSpar" class="text-lg font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">—</p>
-            </div>
-          </div>
-          <p id="syncStatusPill" class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">☁️ Auto-save ready</p>
+        <!-- Sync Status -->
+        <div class="px-3 py-2.5 rounded-2xl bg-parchment/50 dark:bg-stone-900/70 border border-linen dark:border-stone-800 text-[11px] text-sepia dark:text-stone-400">
+          <p id="syncStatusPill">☁️ Ready</p>
         </div>
       </div>
 
-      <!-- Sidebar Footer Actions -->
-      <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="exportBackupJSON()" class="py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition">⬇ Backup</button>
-          <button onclick="triggerImportJSON()" class="py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition">⬆ Restore</button>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="toggleDarkMode()" class="py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition">🌓 Theme</button>
-          <button onclick="triggerInstallApp()" class="py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition">📲 App</button>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="loadDemoData()" class="py-2 px-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white hover:opacity-90 text-xs font-medium transition">✨ Demo Data</button>
-          <button onclick="confirmResetAll()" class="py-2 px-2.5 rounded-xl border border-rose-300 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs font-medium transition">🗑 Reset All</button>
-        </div>
+      <!-- Sidebar Footer Controls -->
+      <div class="pt-4 border-t border-linen dark:border-stone-800 space-y-2">
+        <button id="desktopAdminBtn" onclick="openAdminPanel()" class="hidden w-full py-2 px-3 rounded-xl bg-brass/20 hover:bg-brass/30 border border-brass/50 text-forest dark:text-brass-light text-xs font-semibold transition flex items-center justify-center gap-1.5">
+          <span>🛡️</span> <span>Admin Control Panel</span>
+        </button>
+
+        <button onclick="openMobileMenu()" class="w-full py-2.5 px-3 rounded-xl border border-linen dark:border-stone-700 hover:border-brass text-xs font-semibold transition flex items-center justify-center gap-2">
+          <span>☰</span> <span>Menu &amp; Tools</span>
+        </button>
       </div>
     </aside>
 
     <!-- MOBILE TOP HEADER -->
-    <header class="lg:hidden sticky top-0 z-30 bg-white/95 dark:bg-carddark/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-2">
+    <header class="lg:hidden sticky top-0 z-30 bg-cream/95 dark:bg-mahogany/95 backdrop-blur border-b border-linen dark:border-stone-800 px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <button onclick="openCoachProfileModal()" class="w-9 h-9 rounded-full bg-slate-900 dark:bg-rose-600 text-white font-bold text-xs flex items-center justify-center shrink-0" title="Coach Profile">
-          <span id="mobileCoachAvatar">C</span>
+        <button onclick="openProfileModal()" class="w-9 h-9 rounded-full bg-forest text-cream font-serif font-bold text-xs flex items-center justify-center shrink-0">
+          <span id="mobileUserAvatar">U</span>
         </button>
-        <div class="min-w-0">
-          <h1 id="mobileAcademyName" class="text-base font-extrabold tracking-tight truncate">CoachDesk</h1>
-          <p id="mobileSyncStatus" class="text-[10px] text-slate-500 dark:text-slate-400 truncate">☁️ Auto-save active</p>
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="mobileLogoSlot" class="w-8 h-8 rounded-lg overflow-hidden shrink-0"></div>
+          <div class="min-w-0">
+            <h1 id="mobileBrandTitle" class="font-serif text-base font-bold text-forest dark:text-brass-light truncate">1% Better</h1>
+            <p id="mobileSyncStatus" class="text-[10px] text-sepia dark:text-stone-400 truncate">☁️ Active</p>
+          </div>
         </div>
       </div>
-      <div class="flex items-center gap-1.5">
-        <button onclick="toggleDarkMode()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs" title="Toggle Theme">🌓</button>
-        <button onclick="openMobileToolsModal()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs" title="Tools">⚙️</button>
-      </div>
+      <button onclick="openMobileMenu()" class="px-3 py-2 rounded-xl border border-linen dark:border-stone-700 text-xs font-semibold">☰ Menu</button>
     </header>
 
-    <!-- MAIN CONTENT CONTAINER -->
+    <!-- MAIN CONTENT AREA -->
     <main class="flex-1 lg:ml-72 pb-24 lg:pb-10">
-      <div id="mainContent" class="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8"></div>
+      <div id="mainContent" class="max-w-5xl mx-auto p-4 sm:p-6 lg:p-8"></div>
     </main>
 
     <!-- MOBILE BOTTOM NAVIGATION -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-carddark/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-3 px-2 py-1.5">
-      <button onclick="switchTab('rollcall')" data-nav="rollcall" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold">
-        <span class="text-base">📋</span><span>Roll Call</span>
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-cream/95 dark:bg-mahogany/95 backdrop-blur border-t border-linen dark:border-stone-800 grid grid-cols-4 px-2 py-1.5">
+      <button onclick="switchTab('day')" data-nav="day" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium">
+        <span class="text-base">🌿</span><span>Today</span>
       </button>
-      <button onclick="switchTab('students')" data-nav="students" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold">
-        <span class="text-base">🥊</span><span>Students</span>
+      <button onclick="switchTab('week')" data-nav="week" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium">
+        <span class="text-base">📅</span><span>Week</span>
       </button>
-      <button onclick="switchTab('analytics')" data-nav="analytics" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold">
-        <span class="text-base">📈</span><span>Graphs</span>
+      <button onclick="switchTab('books')" data-nav="books" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium">
+        <span class="text-base">📚</span><span>Books</span>
+      </button>
+      <button onclick="switchTab('vault')" data-nav="vault" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium">
+        <span class="text-base">🗂️</span><span>Vault</span>
       </button>
     </nav>
   </div>
 
   <script type="module">
     /* =========================================================================
-       1. CONSTANTS, CLOUD CONFIG & INITIAL STATE
+       1. CONSTANTS, FIREBASE CONFIG, ADMIN CONFIG & PALETTES
        ========================================================================= */
-    const APP_ID = 'coachdesk-academy-v1';
-    const SESSION_KEY = 'coachdesk_session_v1';
-    const DARK_KEY = 'coachdesk_dark_v1';
+    const PLANNER_YEAR = 2027;
+    const APP_ID = 'one-percent-better-2027';
+    const SESSION_KEY = 'one_percent_better_session_v1';
+    const DARK_KEY = 'one_percent_better_dark_v1';
 
-    // Connected to your Firebase project for automatic saving & cross-device sync
-    const CLOUD_CONFIG = {
+    const CUSTOM_FIREBASE_CONFIG = {
       apiKey: "AIzaSyByozlOiSKm4kEhYuM6rtB6Q5wlBvv85Hk",
       authDomain: "planner-2027-36c46.firebaseapp.com",
       projectId: "planner-2027-36c46",
@@ -245,16 +298,145 @@
       measurementId: "G-CFK9B8RK07"
     };
 
-    const SPARRING_TAGS = ['Footwork', 'Defense', 'Cardio', 'Timing', 'Power', 'Composure', 'Clinch / Guard', 'Needs Conditioning'];
-    const ABSENT_REASONS = ['Sick / Unwell', 'Injury', 'Exam / School', 'Family / Travel', 'Rest / Recovery', 'Uninformed'];
+    const ADMIN_CONFIG = {
+      adminEmails: ['vanshsharmagwalior39@gmail.com'],
+      adminPin: '2027'
+    };
+
+    const SITE_DEFAULTS = {
+      brandTitle: '1% Better',
+      brandSubtitle: '2027 Living Sanctuary',
+      palette: 'forest',
+      showVisitorUtilities: true
+    };
+
+    const PALETTES = {
+      forest:   { name: 'Classic Forest & Brass',   parchment: '#f5f0e6', cream: '#fcfaf5', linen: '#e5dccb', ink: '#241f1c', sepia: '#6b5e53', primary: '#1f3a2e', primaryLight: '#2d5242', accent: '#b08d57', accentLight: '#d6b984', burgundy: '#7a2e2e' },
+      navy:     { name: 'Royal Navy & Gold',        parchment: '#eff2f7', cream: '#fafbfd', linen: '#d7dfec', ink: '#18212f', sepia: '#55637a', primary: '#1b2f4b', primaryLight: '#2a456b', accent: '#b8924a', accentLight: '#d8ba7c', burgundy: '#8b2635' },
+      burgundy: { name: 'Heritage Burgundy',        parchment: '#f6efec', cream: '#fdfaf8', linen: '#e6d7d1', ink: '#271b1c', sepia: '#6f595b', primary: '#5e1f27', primaryLight: '#7b2c36', accent: '#b48a54', accentLight: '#d6b382', burgundy: '#8d2a2a' },
+      charcoal: { name: 'Charcoal & Sage',          parchment: '#f1f3f0', cream: '#fbfcfa', linen: '#dce1da', ink: '#1f2421', sepia: '#5b655e', primary: '#2c3531', primaryLight: '#404d47', accent: '#7c9070', accentLight: '#a6b89b', burgundy: '#7c3238' },
+      emerald:  { name: 'Imperial Emerald & Ivory', parchment: '#eef5f2', cream: '#fafdfb', linen: '#d1e2db', ink: '#122620', sepia: '#466159', primary: '#0f4c3a', primaryLight: '#186b52', accent: '#c9a24b', accentLight: '#e3c782', burgundy: '#8b2d3b' },
+      obsidian: { name: 'Obsidian & Antique Gold',  parchment: '#f3f1ed', cream: '#fdfcf9', linen: '#ded9cf', ink: '#141414', sepia: '#5d5852', primary: '#1e1c1a', primaryLight: '#36322e', accent: '#c49a45', accentLight: '#e0bf77', burgundy: '#7a252d' },
+      sapphire: { name: 'Maharaja Sapphire & Rose', parchment: '#f1f4f9', cream: '#fcfdff', linen: '#d8e0ee', ink: '#171f33', sepia: '#52607d', primary: '#1e3a6d', primaryLight: '#2c5296', accent: '#b87a7a', accentLight: '#d9a8a8', burgundy: '#7f243c' },
+      plum:     { name: 'Regal Plum & Champagne',   parchment: '#f6f1f5', cream: '#fefbfe', linen: '#e5d8e2', ink: '#261824', sepia: '#695365', primary: '#4a1d42', primaryLight: '#692b5e', accent: '#c9a86a', accentLight: '#e3cb9b', burgundy: '#8a2c44' }
+    };
+
+    const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+    const COFFEE_FACTS = [
+      'Coffee is actually a fruit! The beans we roast are the pits inside bright red "coffee cherries."',
+      'Ethiopia is the birthplace of coffee—legend says a goat herder named Kaldi noticed his goats dancing after eating coffee berries.',
+      'Light-roast coffee actually has slightly more caffeine by weight than dark-roast coffee.',
+      'Espresso has less caffeine per serving than a standard mug of drip coffee—it is just much more concentrated.',
+      'Drinking coffee 60–90 minutes after waking lets your natural cortisol peak fade, reducing afternoon crashes.',
+      'In 17th-century London, coffeehouses were called "Penny Universities" because a penny bought a cup of coffee and lively debate.',
+      'Brazil produces nearly one-third of the entire world’s coffee supply.',
+      'The word "coffee" comes from the Arabic word "qahwah," which originally meant a type of wine.',
+      'Decaf coffee is not 100% caffeine-free; a standard cup still contains about 2 to 5 mg of caffeine.',
+      'Single-origin beans taste different based on soil, altitude, and rainfall—just like fine wine.',
+      'Cold brew is naturally up to 67% less acidic than hot-brewed coffee because heat extracts extra bitter acids.',
+      'Finland drinks more coffee per person than any other country on Earth.'
+    ];
+
+    const MONTH_TREE_SPECIES = [
+      { key: 'pine',    label: 'Evergreen Pine',  note: 'Endurance' },
+      { key: 'oak',     label: 'Mighty Oak',      note: 'Strength' },
+      { key: 'maple',   label: 'Golden Maple',    note: 'Focus' },
+      { key: 'willow',  label: 'Silver Willow',   note: 'Adaptability' },
+      { key: 'cedar',   label: 'Himalayan Cedar', note: 'Discipline' },
+      { key: 'cypress', label: 'Royal Cypress',   note: 'Poise' }
+    ];
+
+    /* =========================================================================
+       2. APP STATE & DATE HELPERS
+       ========================================================================= */
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function toISO(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+    function parseISO(iso) {
+      const [y, m, d] = String(iso || '').split('-').map(Number);
+      if (!y || !m || !d) return new Date(PLANNER_YEAR, 0, 1);
+      return new Date(y, m - 1, d);
+    }
+
+    function getActiveTodayISO() {
+      const now = new Date();
+      if (now.getFullYear() < PLANNER_YEAR) return `${PLANNER_YEAR}-01-01`;
+      if (now.getFullYear() > PLANNER_YEAR) return `${PLANNER_YEAR}-12-31`;
+      return toISO(now);
+    }
+
+    function getWeekNumberForDate(iso) {
+      const d = parseISO(iso);
+      const start = new Date(PLANNER_YEAR, 0, 1);
+      const diff = Math.floor((d - start) / 86400000);
+      return Math.max(1, Math.min(52, Math.floor(diff / 7) + 1));
+    }
+
+    function getWeekDates(weekNum) {
+      const start = new Date(PLANNER_YEAR, 0, 1 + (weekNum - 1) * 7);
+      const list = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        if (d.getFullYear() === PLANNER_YEAR) list.push(toISO(d));
+      }
+      return list;
+    }
+
+    function getWeekKey(wNum) { return `W${pad2(wNum)}`; }
+    function getMonthKey(monthIdx) { return `${PLANNER_YEAR}-${pad2(monthIdx + 1)}`; }
+
+    function formatPrettyDate(iso) {
+      return parseISO(iso).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    }
+    function formatShortDate(iso) {
+      return parseISO(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function genId(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function createEmptyState() {
+      return {
+        profile: { name: '', email: '' },
+        siteSettings: { ...SITE_DEFAULTS },
+        habits: [
+          { id: 'h1', name: 'Morning Walk / Exercise' },
+          { id: 'h2', name: 'Read 15 Pages' },
+          { id: 'h3', name: 'Deep Work (90 mins)' },
+          { id: 'h4', name: 'No Phone Before Sleep' }
+        ],
+        habitLogs: {},
+        dailyGoals: {},
+        weeklyGoals: {},
+        monthlyGoals: {},
+        yearlyGoals: [
+          { id: 'yr_cds', text: 'CDS', done: false },
+          { id: 'yr_coding', text: 'Coding', done: false },
+          { id: 'yr_reading', text: 'Reading & Writing', done: false }
+        ],
+        books: [
+          { id: 'b1', title: 'Atomic Habits', author: 'James Clear', color: '#1f3a2e', notes: 'You do not rise to the level of your goals. You fall to the level of your systems.' },
+          { id: 'b2', title: 'Deep Work', author: 'Cal Newport', color: '#1b2f4b', notes: 'Focus without distraction is a superpower in a noisy world.' }
+        ],
+        vaultFiles: [],
+        dailyNotes: {},
+        moods: {},
+        endedDays: {},
+        updatedAt: 0
+      };
+    }
 
     let state = createEmptyState();
-    let currentTab = 'rollcall';
-    let selectedDate = toISO(new Date());
-    let rollCallFilterStatus = 'All';
-    let rollCallSearch = '';
-    let analyticsMode = 'student'; // 'student' | 'overview'
-    let selectedStudentId = null;
+    let currentTab = 'day';
+    let selectedDate = getActiveTodayISO();
+    let selectedWeek = getWeekNumberForDate(selectedDate);
+    let selectedGoalMonth = parseInt(selectedDate.slice(5, 7), 10) - 1;
+    let selectedConclusionMonth = selectedGoalMonth;
+    let selectedBookId = null;
 
     let firebaseEnabled = false;
     let fbAuth = null;
@@ -264,387 +446,246 @@
     let unsubscribeSnapshot = null;
     let authCreateMode = false;
     let hasLoadedInitialState = false;
-    let saveDebounceTimer = null;
+    let saveTimer = null;
     let deferredInstallPrompt = null;
+    let consistencyChartInstance = null;
 
-    let attendanceChart = null;
-    let sparringChart = null;
-    let comparisonChart = null;
+    function getLocalKey(email) {
+      return `one_percent_better_data_${String(email || 'guest').trim().toLowerCase()}`;
+    }
 
-    function createEmptyState() {
+    function mergeState(incoming, fallbackEmail = '', fallbackName = '') {
+      const base = createEmptyState();
+      const email = incoming?.profile?.email || fallbackEmail || '';
+      const name = incoming?.profile?.name || fallbackName || (email ? email.split('@')[0] : 'Explorer');
       return {
-        coach: {
-          name: 'Coach',
-          email: '',
-          academyName: 'CoachDesk'
-        },
-        students: [], // [{ id, name, dob, weightClass, phone, joinedAt }]
-        records: {},  // { 'YYYY-MM-DD': { [studentId]: { status, sparring, tags, note, absentReason } } }
-        updatedAt: 0
+        ...base,
+        ...(incoming || {}),
+        profile: { name, email },
+        siteSettings: { ...SITE_DEFAULTS, ...(incoming?.siteSettings || {}) },
+        habits: Array.isArray(incoming?.habits) ? incoming.habits : base.habits,
+        habitLogs: incoming?.habitLogs || {},
+        dailyGoals: incoming?.dailyGoals || {},
+        weeklyGoals: incoming?.weeklyGoals || {},
+        monthlyGoals: incoming?.monthlyGoals || {},
+        yearlyGoals: Array.isArray(incoming?.yearlyGoals) ? incoming.yearlyGoals : base.yearlyGoals,
+        books: Array.isArray(incoming?.books) ? incoming.books : base.books,
+        vaultFiles: Array.isArray(incoming?.vaultFiles) ? incoming.vaultFiles : [],
+        dailyNotes: incoming?.dailyNotes || {},
+        moods: incoming?.moods || {},
+        endedDays: incoming?.endedDays || {},
+        updatedAt: incoming?.updatedAt || Date.now()
       };
     }
 
     /* =========================================================================
-       2. DATE, AGE & HELPER UTILITIES
+       3. DAY LOCKING, BRANDING & PALETTES
        ========================================================================= */
-    function pad2(n) { return String(n).padStart(2, '0'); }
-
-    function toISO(d) {
-      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    function isDayEnded(iso) { return Boolean(state.endedDays && state.endedDays[iso]); }
+    function canEditDayRecords(iso) {
+      if (isDayEnded(iso)) return false;
+      return iso === getActiveTodayISO();
+    }
+    function getDayLockReason(iso) {
+      if (isDayEnded(iso)) return 'This day was ended and permanently locked.';
+      const today = getActiveTodayISO();
+      if (iso < today) return `Past day locked — only today (${formatShortDate(today)}) can be edited.`;
+      if (iso > today) return `Future day locked — unlocks on ${formatShortDate(iso)}.`;
+      return '';
     }
 
-    function parseISO(iso) {
-      const parts = String(iso || '').split('-').map(Number);
-      if (parts.length !== 3 || parts.some(isNaN)) return new Date(NaN);
-      return new Date(parts[0], parts[1] - 1, parts[2]);
+    function isCurrentUserAdmin() {
+      const email = (state.profile?.email || '').trim().toLowerCase();
+      return Boolean(email && ADMIN_CONFIG.adminEmails.map(e => e.toLowerCase()).includes(email));
     }
 
-    function formatLongDate(iso) {
-      const d = parseISO(iso);
-      if (isNaN(d.getTime())) return iso;
-      return d.toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' });
+    function buildLogoSvg(paletteKey) {
+      const p = PALETTES[paletteKey] || PALETTES.forest;
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="w-full h-full block">
+          <rect width="120" height="120" rx="28" fill="${p.primary}"/>
+          <path d="M24 38 C36 33, 50 34, 60 40 C70 34, 84 33, 96 38 L96 86 C84 81, 70 82, 60 88 C50 82, 36 81, 24 86 Z" fill="none" stroke="${p.cream}" stroke-width="3.5" stroke-linejoin="round"/>
+          <line x1="60" y1="40" x2="60" y2="88" stroke="${p.accent}" stroke-width="2.5"/>
+          <line x1="33" y1="52" x2="51" y2="52" stroke="${p.accentLight}" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+          <line x1="33" y1="62" x2="51" y2="62" stroke="${p.accentLight}" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+          <line x1="33" y1="72" x2="46" y2="72" stroke="${p.accentLight}" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+          <path d="M69 63 L76 70 L89 53" fill="none" stroke="${p.accentLight}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      `;
     }
 
-    function formatShortDate(iso) {
-      const d = parseISO(iso);
-      if (isNaN(d.getTime())) return iso;
-      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    }
+    function applyBrandingAndPalette() {
+      const s = state.siteSettings || SITE_DEFAULTS;
+      const pKey = PALETTES[s.palette] ? s.palette : 'forest';
+      const p = PALETTES[pKey];
+      const root = document.documentElement.style;
+      root.setProperty('--c-parchment', p.parchment);
+      root.setProperty('--c-cream', p.cream);
+      root.setProperty('--c-linen', p.linen);
+      root.setProperty('--c-ink', p.ink);
+      root.setProperty('--c-sepia', p.sepia);
+      root.setProperty('--c-primary', p.primary);
+      root.setProperty('--c-primary-light', p.primaryLight);
+      root.setProperty('--c-accent', p.accent);
+      root.setProperty('--c-accent-light', p.accentLight);
+      root.setProperty('--c-burgundy', p.burgundy);
 
-    function calculateAge(dobIso) {
-      if (!dobIso) return null;
-      const dob = parseISO(dobIso);
-      if (isNaN(dob.getTime())) return null;
-      const today = new Date();
-      let age = today.getFullYear() - dob.getFullYear();
-      const m = today.getMonth() - dob.getMonth();
-      if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
-      return age >= 0 ? age : null;
-    }
+      const title = s.brandTitle || '1% Better';
+      const sub = s.brandSubtitle || '2027 Living Sanctuary';
+      document.title = `${title} — ${sub}`;
 
-    function formatDobDisplay(dobIso) {
-      if (!dobIso) return '';
-      const d = parseISO(dobIso);
-      if (isNaN(d.getTime())) return '';
-      const formatted = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-      const age = calculateAge(dobIso);
-      return age !== null ? `${formatted} (${age} yrs)` : formatted;
-    }
+      const svg = buildLogoSvg(pKey);
+      ['authLogoSlot', 'desktopLogoSlot', 'mobileLogoSlot'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = svg;
+      });
+      ['authBrandTitle', 'desktopBrandTitle', 'mobileBrandTitle'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = title;
+      });
+      const subEl = document.getElementById('desktopBrandSub');
+      if (subEl) subEl.textContent = sub;
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
+      const admin = isCurrentUserAdmin();
+      document.getElementById('desktopAdminBadge')?.classList.toggle('hidden', !admin);
+      document.getElementById('desktopAdminBtn')?.classList.toggle('hidden', !admin);
 
-    function genId(prefix = 'id') {
-      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
-    }
-
-    function getLocalKeyForEmail(email) {
-      const clean = (email || 'guest').trim().toLowerCase().replace(/[^a-z0-9@._-]/g, '');
-      return `coachdesk_data_${clean}`;
+      const name = state.profile?.name || 'Explorer';
+      const email = state.profile?.email || '';
+      const initial = (name[0] || email[0] || 'U').toUpperCase();
+      document.getElementById('desktopUserAvatar').textContent = initial;
+      document.getElementById('mobileUserAvatar').textContent = initial;
+      document.getElementById('desktopUserName').textContent = name;
+      document.getElementById('desktopUserEmail').textContent = email || 'Profile & Goals';
     }
 
     /* =========================================================================
-       3. TOAST & MODAL HELPERS (Zero alert() / confirm())
+       4. TOAST & MODAL
        ========================================================================= */
-    function showToast(message, type = 'info') {
+    function showToast(msg, type = 'info') {
       const container = document.getElementById('toastContainer');
       if (!container) return;
       const styles = {
-        success: 'bg-emerald-600 text-white border-emerald-500',
-        error: 'bg-rose-600 text-white border-rose-500',
-        info: 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700'
+        success: 'bg-forest text-cream border-brass/50',
+        error: 'bg-burgundy text-cream border-rose-400/50',
+        info: 'bg-mahogany text-cream border-stone-600'
       };
       const el = document.createElement('div');
       el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs font-semibold transition-all duration-200 ${styles[type] || styles.info}`;
-      el.textContent = message;
+      el.textContent = msg;
       container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(-6px)';
-        setTimeout(() => el.remove(), 220);
-      }, 2600);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2600);
     }
 
     function openModal(html) {
-      const backdrop = document.getElementById('modalBackdrop');
-      const content = document.getElementById('modalContent');
-      if (!backdrop || !content) return;
-      content.innerHTML = html;
-      backdrop.classList.remove('hidden');
+      document.getElementById('modalContent').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
     }
-
     function closeModal() {
       document.getElementById('modalBackdrop')?.classList.add('hidden');
     }
 
     /* =========================================================================
-       4. STATS ENGINE (ATTENDANCE CONSISTENCY & SPARRING PERFORMANCE)
+       5. STORAGE & FIREBASE SYNC
        ========================================================================= */
-    function computeStudentStats(studentId) {
-      const dates = Object.keys(state.records || {}).sort();
-      let totalSessions = 0;
-      let presentCount = 0;
-      let lateCount = 0;
-      let absentCount = 0;
-      let sparSum = 0;
-      let sparCount = 0;
-      let bestSpar = null;
-      const history = [];
-
-      dates.forEach(dateIso => {
-        const rec = state.records[dateIso]?.[studentId];
-        if (!rec || !rec.status) return;
-
-        totalSessions++;
-        const attended = rec.status === 'present' || rec.status === 'late';
-        if (rec.status === 'present') presentCount++;
-        else if (rec.status === 'late') lateCount++;
-        else if (rec.status === 'absent') absentCount++;
-
-        const score = typeof rec.sparring === 'number' ? rec.sparring : null;
-        if (score !== null) {
-          sparSum += score;
-          sparCount++;
-          if (bestSpar === null || score > bestSpar) bestSpar = score;
-        }
-
-        const runningPct = Math.round(((presentCount + lateCount) / totalSessions) * 100);
-        history.push({
-          date: dateIso,
-          status: rec.status,
-          attended,
-          sparring: score,
-          runningConsistency: runningPct,
-          tags: Array.isArray(rec.tags) ? rec.tags : [],
-          note: rec.note || '',
-          absentReason: rec.absentReason || ''
-        });
-      });
-
-      const attendancePct = totalSessions > 0 ? Math.round(((presentCount + lateCount) / totalSessions) * 100) : 0;
-      const avgSparring = sparCount > 0 ? Number((sparSum / sparCount).toFixed(1)) : null;
-
-      return {
-        totalSessions,
-        presentCount,
-        lateCount,
-        absentCount,
-        attendancePct,
-        avgSparring,
-        bestSpar,
-        history
-      };
-    }
-
-    function updateAcademySnapshot() {
-      const students = state.students || [];
-      const countEl = document.getElementById('sidebarStudentCount');
-      const avgAttEl = document.getElementById('sidebarAvgAttend');
-      const avgSparEl = document.getElementById('sidebarAvgSpar');
-
-      if (countEl) countEl.textContent = `${students.length} athlete${students.length === 1 ? '' : 's'}`;
-
-      let attSum = 0, attWithData = 0, sparSum = 0, sparWithData = 0;
-      students.forEach(s => {
-        const st = computeStudentStats(s.id);
-        if (st.totalSessions > 0) { attSum += st.attendancePct; attWithData++; }
-        if (st.avgSparring !== null) { sparSum += st.avgSparring; sparWithData++; }
-      });
-
-      if (avgAttEl) avgAttEl.textContent = attWithData > 0 ? `${Math.round(attSum / attWithData)}%` : '0%';
-      if (avgSparEl) avgSparEl.textContent = sparWithData > 0 ? `${(sparSum / sparWithData).toFixed(1)}/10` : '—';
-    }
-
-    function updateCoachHeaderUI() {
-      const name = state.coach?.name || 'Coach';
-      const email = state.coach?.email || '';
-      const academy = state.coach?.academyName || 'CoachDesk';
-      const initial = (name.trim()[0] || email.trim()[0] || 'C').toUpperCase();
-
-      const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-      setEl('desktopCoachAvatar', initial);
-      setEl('mobileCoachAvatar', initial);
-      setEl('desktopCoachName', name);
-      setEl('desktopCoachEmail', email);
-      setEl('desktopAcademyName', academy);
-      setEl('mobileAcademyName', academy);
-      document.title = `${academy} — Attendance & Sparring Tracker`;
-      updateAcademySnapshot();
-    }
-
-    function setSyncStatus(text) {
-      const desktop = document.getElementById('syncStatusPill');
-      const mobile = document.getElementById('mobileSyncStatus');
-      if (desktop) desktop.textContent = text;
-      if (mobile) mobile.textContent = text;
-    }
-
-    /* =========================================================================
-       5. PERSISTENCE (LOCAL CACHE + FIREBASE CLOUD AUTO-SAVE)
-       ========================================================================= */
-    function mergeLoadedState(incoming, fallbackEmail = '', fallbackName = '') {
-      const base = createEmptyState();
-      const email = incoming?.coach?.email || fallbackEmail || '';
-      const name = incoming?.coach?.name || fallbackName || (email ? email.split('@')[0] : 'Coach');
-      return {
-        ...base,
-        ...(incoming || {}),
-        coach: {
-          name,
-          email,
-          academyName: incoming?.coach?.academyName || 'CoachDesk'
-        },
-        students: Array.isArray(incoming?.students) ? incoming.students : [],
-        records: incoming?.records && typeof incoming.records === 'object' ? incoming.records : {},
-        updatedAt: incoming?.updatedAt || Date.now()
-      };
-    }
-
-    function loadLocalStateForEmail(email) {
-      try {
-        const raw = localStorage.getItem(getLocalKeyForEmail(email));
-        return raw ? JSON.parse(raw) : null;
-      } catch (_) {
-        return null;
-      }
+    function setSyncStatus(txt) {
+      const a = document.getElementById('syncStatusPill');
+      const b = document.getElementById('mobileSyncStatus');
+      if (a) a.textContent = txt;
+      if (b) b.textContent = txt;
     }
 
     function saveState() {
       if (!hasLoadedInitialState) return;
       state.updatedAt = Date.now();
-      const email = state.coach?.email || '';
+      const email = state.profile?.email || '';
       if (email) {
         try {
-          localStorage.setItem(getLocalKeyForEmail(email), JSON.stringify(state));
-          localStorage.setItem(SESSION_KEY, JSON.stringify({ email, name: state.coach.name }));
-        } catch (err) {
-          console.warn('Local save error:', err);
-        }
+          localStorage.setItem(getLocalKey(email), JSON.stringify(state));
+          localStorage.setItem(SESSION_KEY, JSON.stringify({ email, name: state.profile.name }));
+        } catch (_) {}
       }
-      updateCoachHeaderUI();
+      applyBrandingAndPalette();
 
       if (firebaseEnabled && fbDb && fbModules && currentUserUid) {
         setSyncStatus('☁️ Saving...');
-        clearTimeout(saveDebounceTimer);
-        saveDebounceTimer = setTimeout(async () => {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(async () => {
           try {
-            const ref = fbModules.doc(fbDb, 'artifacts', APP_ID, 'users', currentUserUid, 'academy', 'state');
+            const ref = fbModules.doc(fbDb, 'artifacts', APP_ID, 'users', currentUserUid, 'planner', 'state');
             await fbModules.setDoc(ref, state, { merge: false });
-            setSyncStatus('☁️ Saved to cloud');
-          } catch (err) {
-            console.warn('Cloud save failed:', err);
-            setSyncStatus('💾 Saved locally (offline)');
+            setSyncStatus('☁️ Synced to cloud');
+          } catch (_) {
+            setSyncStatus('💾 Saved locally');
           }
         }, 300);
       } else {
-        setSyncStatus('💾 Saved on this device');
+        setSyncStatus('💾 Saved on device');
       }
     }
 
     async function initFirebase() {
-      if (!CLOUD_CONFIG || !CLOUD_CONFIG.apiKey || !CLOUD_CONFIG.projectId) {
-        firebaseEnabled = false;
-        return false;
-      }
+      if (!CUSTOM_FIREBASE_CONFIG?.apiKey) return false;
       try {
         const [appMod, authMod, fsMod] = await Promise.all([
           import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
           import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
           import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
         ]);
-        const app = appMod.initializeApp(CLOUD_CONFIG);
+        const app = appMod.initializeApp(CUSTOM_FIREBASE_CONFIG);
         fbAuth = authMod.getAuth(app);
         fbDb = fsMod.getFirestore(app);
         fbModules = { ...authMod, ...fsMod };
         firebaseEnabled = true;
         return true;
-      } catch (err) {
-        console.warn('Firebase unavailable, falling back to local storage:', err);
+      } catch (_) {
         firebaseEnabled = false;
         return false;
       }
     }
 
-    async function attachCloudSession(user, fallbackName = '') {
+    async function attachCloudUser(user, fallbackName = '') {
       currentUserUid = user.uid;
       const email = user.email || '';
-      const localCached = loadLocalStateForEmail(email);
-      hasLoadedInitialState = false;
-      setSyncStatus('☁️ Syncing...');
+      let cached = null;
+      try { cached = JSON.parse(localStorage.getItem(getLocalKey(email)) || 'null'); } catch (_) {}
 
-      if (unsubscribeSnapshot) {
-        unsubscribeSnapshot();
-        unsubscribeSnapshot = null;
-      }
-
+      if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
       try {
-        const ref = fbModules.doc(fbDb, 'artifacts', APP_ID, 'users', user.uid, 'academy', 'state');
+        const ref = fbModules.doc(fbDb, 'artifacts', APP_ID, 'users', user.uid, 'planner', 'state');
         const snap = await fbModules.getDoc(ref);
-
-        if (snap.exists()) {
-          state = mergeLoadedState(snap.data(), email, fallbackName || user.displayName || '');
-          localStorage.setItem(getLocalKeyForEmail(email), JSON.stringify(state));
-        } else if (localCached) {
-          state = mergeLoadedState(localCached, email, fallbackName || user.displayName || '');
-          await fbModules.setDoc(ref, state);
-        } else {
-          state = mergeLoadedState(null, email, fallbackName || user.displayName || '');
-          await fbModules.setDoc(ref, state);
-        }
-
-        if (!selectedStudentId && state.students.length) selectedStudentId = state.students[0].id;
+        if (snap.exists()) state = mergeState(snap.data(), email, fallbackName || user.displayName || '');
+        else if (cached) { state = mergeState(cached, email, fallbackName || user.displayName || ''); await fbModules.setDoc(ref, state); }
+        else { state = mergeState(null, email, fallbackName || user.displayName || ''); await fbModules.setDoc(ref, state); }
         hasLoadedInitialState = true;
-        localStorage.setItem(SESSION_KEY, JSON.stringify({ email, name: state.coach.name }));
-        setSyncStatus('☁️ Saved to cloud');
+        setSyncStatus('☁️ Synced to cloud');
         showAppShell();
 
         unsubscribeSnapshot = fbModules.onSnapshot(ref, (docSnap) => {
           if (!docSnap.exists()) return;
-          const incoming = docSnap.data();
-          if (incoming && incoming.updatedAt && incoming.updatedAt > (state.updatedAt || 0)) {
-            state = mergeLoadedState(incoming, email, state.coach.name);
-            localStorage.setItem(getLocalKeyForEmail(email), JSON.stringify(state));
-            if (!state.students.some(s => s.id === selectedStudentId)) {
-              selectedStudentId = state.students[0]?.id || null;
-            }
-            updateCoachHeaderUI();
+          const inc = docSnap.data();
+          if (inc?.updatedAt && inc.updatedAt > (state.updatedAt || 0)) {
+            state = mergeState(inc, email, state.profile.name);
+            applyBrandingAndPalette();
             renderCurrentTab();
-            setSyncStatus('☁️ Synced from another device');
           }
         });
-      } catch (err) {
-        console.warn('Cloud load error, using local cache:', err);
-        state = mergeLoadedState(localCached, email, fallbackName || user.displayName || '');
-        if (!selectedStudentId && state.students.length) selectedStudentId = state.students[0].id;
+      } catch (_) {
+        state = mergeState(cached, email, fallbackName || user.displayName || '');
         hasLoadedInitialState = true;
-        setSyncStatus('💾 Saved locally (offline)');
+        setSyncStatus('💾 Saved locally');
         showAppShell();
       }
     }
 
     /* =========================================================================
-       6. AUTHENTICATION & COACH PROFILE
+       6. AUTH, PROFILE, MENU & ADMIN PANEL
        ========================================================================= */
     function toggleAuthMode() {
       authCreateMode = !authCreateMode;
-      const nameWrap = document.getElementById('authNameWrap');
-      const submitBtn = document.getElementById('authSubmitBtn');
-      const toggleBtn = document.getElementById('authModeToggleBtn');
-      if (authCreateMode) {
-        nameWrap?.classList.remove('hidden');
-        if (submitBtn) submitBtn.textContent = 'Create Coach Account';
-        if (toggleBtn) toggleBtn.textContent = 'Already have an account? Sign in';
-      } else {
-        nameWrap?.classList.add('hidden');
-        if (submitBtn) submitBtn.textContent = 'Sign In & Continue';
-        if (toggleBtn) toggleBtn.textContent = 'New coach? Create an account';
-      }
+      document.getElementById('authNameWrap')?.classList.toggle('hidden', !authCreateMode);
+      document.getElementById('authSubmitBtn').textContent = authCreateMode ? 'Create Cloud Account' : 'Sign In to 1% Better';
+      document.getElementById('authModeToggleBtn').textContent = authCreateMode ? 'Already have an account? Sign in' : 'Need a cloud account? Create one';
     }
 
     async function handleAuthSubmit(e) {
@@ -652,1220 +693,755 @@
       const name = (document.getElementById('authNameInput')?.value || '').trim();
       const email = (document.getElementById('authEmailInput')?.value || '').trim().toLowerCase();
       const password = document.getElementById('authPasswordInput')?.value || '';
-
-      if (!email || !email.includes('@')) {
-        showToast('Enter a valid Email ID.', 'error');
-        return;
-      }
-
-      const submitBtn = document.getElementById('authSubmitBtn');
-      if (submitBtn) submitBtn.disabled = true;
+      if (!email) return;
 
       try {
         if (firebaseEnabled && fbAuth && fbModules) {
-          if (password.length < 6) {
-            showToast('Password must be at least 6 characters.', 'error');
-            return;
-          }
           if (authCreateMode) {
             const cred = await fbModules.createUserWithEmailAndPassword(fbAuth, email, password);
-            if (name && fbModules.updateProfile) {
-              try { await fbModules.updateProfile(cred.user, { displayName: name }); } catch (_) {}
-            }
-            showToast('Coach account created!', 'success');
-            await attachCloudSession(cred.user, name);
+            if (name && fbModules.updateProfile) { try { await fbModules.updateProfile(cred.user, { displayName: name }); } catch (_) {} }
+            await attachCloudUser(cred.user, name);
+            showToast('Cloud account created!', 'success');
           } else {
             const cred = await fbModules.signInWithEmailAndPassword(fbAuth, email, password);
-            showToast('Signed in!', 'success');
-            await attachCloudSession(cred.user, name);
+            await attachCloudUser(cred.user, name);
+            showToast('Welcome back!', 'success');
           }
         } else {
-          const cached = loadLocalStateForEmail(email);
-          state = mergeLoadedState(cached, email, name);
-          if (!selectedStudentId && state.students.length) selectedStudentId = state.students[0].id;
+          let cached = null;
+          try { cached = JSON.parse(localStorage.getItem(getLocalKey(email)) || 'null'); } catch (_) {}
+          state = mergeState(cached, email, name);
           hasLoadedInitialState = true;
           saveState();
           showAppShell();
-          showToast('Signed in (offline mode)!', 'success');
         }
       } catch (err) {
-        const code = err?.code || '';
-        let msg = 'Sign-in failed. Check your email & password.';
-        if (code === 'auth/email-already-in-use') msg = 'This email already has an account. Switch to Sign In.';
-        else if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') msg = 'Incorrect email or password (or click "New coach? Create an account").';
-        else if (code === 'auth/weak-password') msg = 'Password must be at least 6 characters.';
-        showToast(msg, 'error');
-      } finally {
-        if (submitBtn) submitBtn.disabled = false;
+        showToast(err?.message || 'Sign-in failed.', 'error');
       }
     }
 
-    async function signOutCoach() {
+    async function signOutUser() {
       closeModal();
       if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
       hasLoadedInitialState = false;
       currentUserUid = null;
       localStorage.removeItem(SESSION_KEY);
-      if (firebaseEnabled && fbAuth && fbModules) {
-        try { await fbModules.signOut(fbAuth); } catch (_) {}
-      }
+      if (firebaseEnabled && fbAuth && fbModules) { try { await fbModules.signOut(fbAuth); } catch (_) {} }
       showAuthScreen();
       showToast('Signed out.', 'info');
     }
 
-    function openCoachProfileModal() {
+    function openProfileModal() {
       openModal(`
         <div class="space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-            <h2 class="text-lg font-bold">Coach Profile &amp; Academy</h2>
-            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg">✕</button>
+          <div class="flex items-center justify-between border-b border-linen dark:border-stone-700 pb-3">
+            <h2 class="font-serif text-xl font-bold text-forest dark:text-brass-light">Profile &amp; Progress</h2>
+            <button onclick="closeModal()" class="text-sepia text-lg">✕</button>
           </div>
-          <form onsubmit="saveCoachProfile(event)" class="space-y-3 text-xs">
-            <div>
-              <label class="block font-semibold text-slate-500 mb-1">Academy / Gym Name</label>
-              <input id="profAcademyInput" type="text" value="${escapeHtml(state.coach?.academyName || 'CoachDesk')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm" />
+          <div class="p-3 rounded-2xl bg-parchment/60 dark:bg-stone-900 border border-linen dark:border-stone-800 text-xs space-y-1">
+            <p class="font-bold">${escapeHtml(state.profile?.name || 'Explorer')}</p>
+            <p class="text-sepia dark:text-stone-400">${escapeHtml(state.profile?.email || '')}</p>
+          </div>
+          <div class="space-y-2">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-sepia">Your Roadmap &amp; Stats</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="closeModal(); switchTab('goals');" class="py-3 px-3 rounded-xl bg-forest text-cream text-xs font-semibold hover:bg-forest-light transition">🎯 Goals Hub</button>
+              <button onclick="closeModal(); switchTab('conclusion');" class="py-3 px-3 rounded-xl bg-brass text-cream text-xs font-semibold hover:opacity-90 transition">📊 Conclusion</button>
             </div>
-            <div>
-              <label class="block font-semibold text-slate-500 mb-1">Coach Name</label>
-              <input id="profCoachNameInput" type="text" value="${escapeHtml(state.coach?.name || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm" />
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-500 mb-1">Signed-In Email</label>
-              <input type="email" disabled value="${escapeHtml(state.coach?.email || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-sm opacity-75" />
-            </div>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-rose-600 text-white font-semibold hover:opacity-90 transition">Save Profile</button>
-          </form>
-          <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
-            <button onclick="signOutCoach()" class="w-full py-2 rounded-xl border border-rose-300 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/30 transition">Sign Out</button>
+          </div>
+          <div class="pt-3 border-t border-linen dark:border-stone-700">
+            <button onclick="signOutUser()" class="w-full py-2 rounded-xl border border-burgundy/40 text-burgundy dark:text-rose-400 text-xs font-semibold hover:bg-burgundy/10 transition">Sign Out</button>
           </div>
         </div>
       `);
     }
 
-    function saveCoachProfile(e) {
+    function openMobileMenu() {
+      const admin = isCurrentUserAdmin();
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between border-b border-linen dark:border-stone-700 pb-3">
+            <h2 class="font-serif text-lg font-bold text-forest dark:text-brass-light">Menu &amp; Tools</h2>
+            <button onclick="closeModal()" class="text-sepia text-lg">✕</button>
+          </div>
+          ${admin ? `<button onclick="closeModal(); openAdminPanel();" class="w-full py-2.5 px-4 rounded-xl bg-brass/20 border border-brass/50 text-forest dark:text-brass-light text-xs font-semibold">🛡️ Admin Control Panel</button>` : ''}
+          <button onclick="closeModal(); switchTab('vault');" class="w-full py-2.5 px-4 rounded-xl bg-forest text-cream text-xs font-semibold">🗂️ Yearly Goal Plans (Photos &amp; Files)</button>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="closeModal(); switchTab('goals');" class="py-2.5 rounded-xl border border-linen dark:border-stone-700 text-xs font-medium">🎯 Goals Hub</button>
+            <button onclick="closeModal(); switchTab('conclusion');" class="py-2.5 rounded-xl border border-linen dark:border-stone-700 text-xs font-medium">📊 Conclusion</button>
+            <button onclick="closeModal(); exportBackupJSON();" class="py-2.5 rounded-xl border border-linen dark:border-stone-700 text-xs font-medium">⬇ Backup JSON</button>
+            <button onclick="closeModal(); triggerImportJSON();" class="py-2.5 rounded-xl border border-linen dark:border-stone-700 text-xs font-medium">⬆ Restore JSON</button>
+            <button onclick="closeModal(); toggleDarkMode();" class="py-2.5 rounded-xl border border-linen dark:border-stone-700 text-xs font-medium">🌓 Dark / Light</button>
+            <button onclick="closeModal(); triggerInstallApp();" class="py-2.5 rounded-xl border border-linen dark:border-stone-700 text-xs font-medium">📲 Save as App</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-linen dark:border-stone-700">
+            <button onclick="closeModal(); loadDemoData();" class="py-2.5 rounded-xl bg-parchment dark:bg-stone-800 border border-linen dark:border-stone-700 text-xs font-medium">✨ Load Demo</button>
+            <button onclick="closeModal(); confirmResetAll();" class="py-2.5 rounded-xl border border-burgundy/40 text-burgundy dark:text-rose-400 text-xs font-medium">🗑 Reset All</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openAdminPanel() {
+      if (!isCurrentUserAdmin()) return;
+      const s = state.siteSettings || SITE_DEFAULTS;
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-linen dark:border-stone-700 pb-3">
+            <h2 class="font-serif text-xl font-bold text-forest dark:text-brass-light">🛡️ Admin Control Panel</h2>
+            <button onclick="closeModal()" class="text-sepia text-lg">✕</button>
+          </div>
+          <form onsubmit="saveAdminSettings(event)" class="space-y-4 text-xs">
+            <div>
+              <label class="block font-semibold text-sepia mb-1">Website Title</label>
+              <input id="adminTitleInput" type="text" value="${escapeHtml(s.brandTitle)}" class="w-full px-3.5 py-2 rounded-xl border border-linen dark:border-stone-700 bg-parchment/50 dark:bg-stone-900 text-sm" />
+            </div>
+            <div>
+              <label class="block font-semibold text-sepia mb-2">Choose Royal Theme Palette</label>
+              <div class="grid grid-cols-2 gap-2">
+                ${Object.entries(PALETTES).map(([key, pal]) => `
+                  <label class="cursor-pointer flex items-center gap-2 p-2.5 rounded-xl border ${s.palette === key ? 'border-brass bg-brass/10' : 'border-linen dark:border-stone-700'}">
+                    <input type="radio" name="adminPalette" value="${key}" ${s.palette === key ? 'checked' : ''} />
+                    <span class="w-4 h-4 rounded-full shrink-0" style="background:${pal.primary}"></span>
+                    <span class="font-medium truncate">${escapeHtml(pal.name)}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-forest text-cream text-xs font-semibold hover:bg-forest-light transition">Save &amp; Apply Theme</button>
+          </form>
+        </div>
+      `);
+    }
+
+    function saveAdminSettings(e) {
       e.preventDefault();
-      state.coach.academyName = (document.getElementById('profAcademyInput')?.value || '').trim() || 'CoachDesk';
-      state.coach.name = (document.getElementById('profCoachNameInput')?.value || '').trim() || 'Coach';
+      state.siteSettings.brandTitle = (document.getElementById('adminTitleInput')?.value || '').trim() || '1% Better';
+      const chosen = document.querySelector('input[name="adminPalette"]:checked')?.value;
+      if (chosen && PALETTES[chosen]) state.siteSettings.palette = chosen;
       saveState();
       closeModal();
-      showToast('Profile saved!', 'success');
+      showToast('Royal theme applied!', 'success');
     }
 
     function showAuthScreen() {
       document.getElementById('appShell')?.classList.add('hidden');
       document.getElementById('authScreen')?.classList.remove('hidden');
+      applyBrandingAndPalette();
     }
-
     function showAppShell() {
       document.getElementById('authScreen')?.classList.add('hidden');
       document.getElementById('appShell')?.classList.remove('hidden');
-      updateCoachHeaderUI();
+      applyBrandingAndPalette();
       switchTab(currentTab);
     }
 
     /* =========================================================================
-       7. THEME & NAVIGATION
+       7. NAVIGATION & LIVING SANCTUARY (TAB 1: DAY VIEW)
        ========================================================================= */
-    function applyDarkModeFromStorage() {
-      const isDark = localStorage.getItem(DARK_KEY) === '1';
-      document.documentElement.classList.toggle('dark', isDark);
-    }
-
-    function toggleDarkMode() {
-      const isDark = !document.documentElement.classList.contains('dark');
-      document.documentElement.classList.toggle('dark', isDark);
-      localStorage.setItem(DARK_KEY, isDark ? '1' : '0');
-      if (currentTab === 'analytics') renderCurrentTab();
-    }
-
     function switchTab(tab) {
       currentTab = tab;
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.nav === tab;
-        btn.className = `nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition ${
-          active
-            ? 'bg-slate-900 dark:bg-rose-600 text-white shadow-sm'
-            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+        btn.className = `nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition ${
+          active ? 'bg-forest text-cream shadow-sm' : 'text-ink/80 dark:text-stone-300 hover:bg-parchment dark:hover:bg-stone-800'
         }`;
       });
       document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
         const active = btn.dataset.nav === tab;
-        btn.className = `nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold transition ${
-          active
-            ? 'bg-slate-900 dark:bg-rose-600 text-white'
-            : 'text-slate-500 dark:text-slate-400'
+        btn.className = `nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium transition ${
+          active ? 'bg-forest text-cream' : 'text-sepia dark:text-stone-400'
         }`;
       });
       renderCurrentTab();
     }
 
-    function destroyCharts() {
-      if (attendanceChart) { attendanceChart.destroy(); attendanceChart = null; }
-      if (sparringChart) { sparringChart.destroy(); sparringChart = null; }
-      if (comparisonChart) { comparisonChart.destroy(); comparisonChart = null; }
-    }
-
     function renderCurrentTab() {
-      destroyCharts();
-      if (currentTab === 'rollcall') renderRollCallView();
-      else if (currentTab === 'students') renderStudentsView();
-      else if (currentTab === 'analytics') renderAnalyticsView();
+      if (consistencyChartInstance) { consistencyChartInstance.destroy(); consistencyChartInstance = null; }
+      if (currentTab === 'day') renderDayView();
+      else if (currentTab === 'week') renderWeekView();
+      else if (currentTab === 'books') renderBooksView();
+      else if (currentTab === 'vault') renderVaultView();
+      else if (currentTab === 'goals') renderGoalsView();
+      else if (currentTab === 'conclusion') renderConclusionView();
     }
 
-    /* =========================================================================
-       8. TAB 1 — DAILY ROLL CALL (ATTENDANCE, ABSENT REASON & SPARRING 1–10)
-       ========================================================================= */
-    function changeRollCallDate(iso) {
-      if (!iso) return;
-      selectedDate = iso;
-      renderRollCallView();
+    function showCoffeeFactModal(habitName) {
+      const fact = COFFEE_FACTS[Math.floor(Math.random() * COFFEE_FACTS.length)];
+      openModal(`
+        <div class="space-y-4 text-center">
+          <div class="w-14 h-14 mx-auto rounded-full bg-brass/20 border border-brass/50 flex items-center justify-center text-3xl">☕</div>
+          <div>
+            <p class="text-[11px] uppercase tracking-widest font-semibold text-brass">Habit Completed!</p>
+            <h2 class="font-serif text-xl font-bold text-forest dark:text-brass-light mt-1">${escapeHtml(habitName)}</h2>
+          </div>
+          <div class="p-4 rounded-2xl bg-parchment/70 dark:bg-stone-900 border border-linen dark:border-stone-800 text-sm leading-relaxed">
+            <span class="font-semibold text-forest dark:text-brass-light">Coffee Fact:</span> ${escapeHtml(fact)}
+          </div>
+          <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-forest text-cream text-xs font-semibold hover:bg-forest-light transition">Sip &amp; Continue →</button>
+        </div>
+      `);
     }
 
-    function shiftRollCallDate(delta) {
+    function getTotalHabitTicks() {
+      let c = 0;
+      Object.values(state.habitLogs || {}).forEach(day => Object.values(day || {}).forEach(v => { if (v) c++; }));
+      return c;
+    }
+
+    function renderTreeSvg(species, x, baseY, scale, foliageDensity, label, sublabel, isDone) {
+      const s = Math.max(0.65, Math.min(1.42, scale));
+      const leafCount = Math.max(3, Math.min(18, Math.round(foliageDensity)));
+      const trunkColor = species === 'sequoia' ? '#5c3317' : '#4a3525';
+      let canopy = '';
+      if (species === 'banyan') {
+        canopy = `
+          <line x1="-18" y1="-22" x2="-20" y2="0" stroke="${trunkColor}" stroke-width="2" opacity="0.7"/>
+          <line x1="18" y1="-22" x2="20" y2="0" stroke="${trunkColor}" stroke-width="2" opacity="0.7"/>
+          <ellipse cx="0" cy="-34" rx="34" ry="20" fill="#2d6a4f" opacity="0.92"/>
+          <ellipse cx="-18" cy="-28" rx="18" ry="12" fill="#40916c" opacity="0.9"/>
+          <ellipse cx="18" cy="-28" rx="18" ry="12" fill="#1b4332" opacity="0.9"/>`;
+      } else if (species === 'sequoia') {
+        canopy = `
+          <polygon points="0,-78 -18,-44 18,-44" fill="#1b4332"/>
+          <polygon points="0,-60 -22,-26 22,-26" fill="#2d6a4f"/>
+          <polygon points="0,-42 -26,-12 26,-12" fill="#1f3a2e"/>`;
+      } else if (species === 'cherry') {
+        canopy = `
+          <circle cx="0" cy="-38" r="22" fill="#f4a7b9" opacity="0.92"/>
+          <circle cx="-16" cy="-30" r="14" fill="#fbcfe8" opacity="0.9"/>
+          <circle cx="16" cy="-30" r="14" fill="#ec4899" opacity="0.65"/>`;
+      } else {
+        canopy = `
+          <circle cx="0" cy="-32" r="18" fill="${isDone ? '#2d6a4f' : '#3a5a40'}" opacity="0.92"/>
+          <circle cx="-11" cy="-24" r="11" fill="#588157" opacity="0.88"/>
+          <circle cx="11" cy="-24" r="11" fill="#344e41" opacity="0.88"/>`;
+      }
+      let dots = '';
+      for (let i = 0; i < leafCount; i++) {
+        const a = (i / leafCount) * Math.PI * 2;
+        const dx = Math.cos(a) * (species === 'banyan' ? 28 : species === 'sequoia' ? 16 : 20);
+        const dy = -34 + Math.sin(a) * (species === 'sequoia' ? 22 : 14);
+        dots += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="2.6" fill="${species === 'cherry' ? '#fff1f2' : (i % 2 === 0 ? '#d6b984' : '#95d5b2')}" opacity="0.95"/>`;
+      }
+      return `
+        <g transform="translate(${x}, ${baseY}) scale(${s.toFixed(2)})" class="cursor-pointer" onclick="showToast('${escapeHtml(label)} — ${escapeHtml(sublabel)}', 'info')">
+          <rect x="${species === 'sequoia' ? -6 : -5}" y="-28" width="${species === 'sequoia' ? 12 : 10}" height="28" rx="3" fill="${trunkColor}"/>
+          ${canopy}${dots}
+          <text x="0" y="14" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1f2937">${escapeHtml(sublabel)}</text>
+        </g>`;
+    }
+
+    function buildLivingSanctuarySvg(iso) {
+      const dayNum = parseInt(iso.slice(8, 10), 10) || 1;
+      const monthIdx = (parseInt(iso.slice(5, 7), 10) || 1) - 1;
+      const dayHabits = state.habitLogs[iso] || {};
+      const dayGoals = state.dailyGoals[iso] || [];
+      const doneToday = (state.habits || []).filter(h => dayHabits[h.id]).length + dayGoals.filter(g => g.done).length;
+      const totalToday = (state.habits || []).length + dayGoals.length;
+      const dailyPct = totalToday > 0 ? doneToday / totalToday : 0;
+      const totalTicks = getTotalHabitTicks();
+
+      const skyPalettes = [['#dbeafe', '#fef3c7'], ['#e0e7ff', '#fce7f3'], ['#cffafe', '#ecfccb'], ['#fde68a', '#fed7aa'], ['#d1fae5', '#e0f2fe']];
+      const [skyTop, skyBot] = skyPalettes[dayNum % skyPalettes.length];
+      const hasLake = dayNum % 2 === 1;
+      const mountainShift = (dayNum * 17) % 60;
+      const baseGrowth = 0.78 + dailyPct * 0.42;
+      const leafDensity = 3 + Math.min(15, Math.floor(totalTicks / 2));
+
+      const cdsGoal = (state.yearlyGoals || []).find(g => g.text.toLowerCase().includes('cds'));
+      const codeGoal = (state.yearlyGoals || []).find(g => g.text.toLowerCase().includes('cod'));
+      const readGoal = (state.yearlyGoals || []).find(g => g.text.toLowerCase().includes('read') || g.text.toLowerCase().includes('writ'));
+
+      const yearTrees =
+        renderTreeSvg('banyan', 150, 178, baseGrowth + (cdsGoal?.done ? 0.18 : 0), leafDensity, 'Banyan Tree', 'CDS', Boolean(cdsGoal?.done)) +
+        renderTreeSvg('sequoia', 300, 170, baseGrowth + (codeGoal?.done ? 0.18 : 0), leafDensity, 'Giant Sequoia', 'Coding', Boolean(codeGoal?.done)) +
+        renderTreeSvg('cherry', 450, 178, baseGrowth + (readGoal?.done ? 0.18 : 0), leafDensity, 'Cherry Blossom', 'Reading & Writing', Boolean(readGoal?.done));
+
+      const mGoals = state.monthlyGoals[getMonthKey(monthIdx)] || [];
+      const monthTrees = mGoals.slice(0, 4).map((g, i) => {
+        const sp = MONTH_TREE_SPECIES[(monthIdx + i) % MONTH_TREE_SPECIES.length];
+        return renderTreeSvg(sp.key, Math.min(540, 65 + i * 155), 212, g.done ? 0.85 : 0.65, g.done ? 10 : 4, sp.label, g.text.slice(0, 12), g.done);
+      }).join('');
+
+      return `
+        <div class="rounded-3xl overflow-hidden border border-linen dark:border-stone-800 classic-card bg-cream dark:bg-mahogany">
+          <svg viewBox="0 0 600 235" class="w-full h-56 sm:h-64 block">
+            <defs>
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${skyTop}"/><stop offset="100%" stop-color="${skyBot}"/></linearGradient>
+              <linearGradient id="lakeGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.72"/><stop offset="100%" stop-color="#0284c7" stop-opacity="0.85"/></linearGradient>
+            </defs>
+            <rect width="600" height="235" fill="url(#skyGrad)"/>
+            <circle cx="${100 + ((dayNum * 29) % 400)}" cy="46" r="22" fill="#fde047" opacity="0.88"/>
+            <polygon points="${-20 + mountainShift},165 ${110 + mountainShift},62 ${240 + mountainShift},165" fill="#94a3b8" opacity="0.48"/>
+            <polygon points="${180 + mountainShift / 2},165 ${320 + mountainShift / 2},54 ${460 + mountainShift / 2},165" fill="#64748b" opacity="0.42"/>
+            <polygon points="${380 - mountainShift / 2},165 ${510 - mountainShift / 2},72 ${630 - mountainShift / 2},165" fill="#94a3b8" opacity="0.46"/>
+            <path d="M0 175 Q150 138 300 168 T600 162 L600 235 L0 235 Z" fill="#86efac" opacity="0.58"/>
+            <path d="M0 188 Q200 168 400 192 T600 182 L600 235 L0 235 Z" fill="#4ade80" opacity="0.45"/>
+            ${hasLake ? `<ellipse cx="300" cy="214" rx="185" ry="20" fill="url(#lakeGrad)"/>` : `<ellipse cx="480" cy="212" rx="68" ry="15" fill="url(#lakeGrad)"/>`}
+            ${yearTrees}${monthTrees}
+          </svg>
+          <div class="px-5 py-3 bg-cream dark:bg-mahogany border-t border-linen dark:border-stone-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-forest dark:text-brass-light">🌳 Banyan (CDS) • Giant Sequoia (Coding) • Cherry Blossom (Reading &amp; Writing)</span>
+            <span class="text-sepia dark:text-stone-400">Day ${dayNum} • ${hasLake ? 'Serene Lake' : 'Quiet Pond'} • <strong>${totalTicks}</strong> habit leaves</span>
+          </div>
+        </div>`;
+    }
+
+    function renderDayView() {
+      const container = document.getElementById('mainContent');
+      const activeToday = getActiveTodayISO();
+      const editable = canEditDayRecords(selectedDate);
+      const ended = isDayEnded(selectedDate);
+      const lockReason = getDayLockReason(selectedDate);
+      const dayHabits = state.habitLogs[selectedDate] || {};
+      const monthIdx = parseInt(selectedDate.slice(5, 7), 10) - 1;
+      const mKey = getMonthKey(monthIdx);
+      const wNum = getWeekNumberForDate(selectedDate);
+      const wKey = getWeekKey(wNum);
+
+      const dGoals = state.dailyGoals[selectedDate] || [];
+      const wGoals = state.weeklyGoals[wKey] || [];
+      const mGoals = state.monthlyGoals[mKey] || [];
+
+      const habitsDoneCount = (state.habits || []).filter(h => dayHabits[h.id]).length;
+      const totalItems = (state.habits || []).length + dGoals.length;
+      const doneItems = habitsDoneCount + dGoals.filter(g => g.done).length;
+      const pct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          ${buildLivingSanctuarySvg(selectedDate)}
+
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-5 classic-card">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs uppercase tracking-widest font-semibold text-brass">Daily Sanctuary</span>
+                ${selectedDate === activeToday ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-forest text-cream font-semibold">Today</span>' : ''}
+                ${ended ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-burgundy text-cream font-semibold">🔒 Ended</span>' : ''}
+              </div>
+              <h2 class="font-serif text-xl sm:text-2xl font-bold text-forest dark:text-brass-light mt-0.5">${formatPrettyDate(selectedDate)}</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="shiftDay(-1)" class="px-3 py-1.5 rounded-xl border border-linen dark:border-stone-700 hover:border-brass text-xs font-medium">← Prev</button>
+              <input type="date" min="${PLANNER_YEAR}-01-01" max="${PLANNER_YEAR}-12-31" value="${selectedDate}" onchange="jumpToDay(this.value)" class="px-3 py-1.5 rounded-xl border border-linen dark:border-stone-700 bg-parchment/50 dark:bg-stone-900 text-xs font-medium" />
+              <button onclick="shiftDay(1)" class="px-3 py-1.5 rounded-xl border border-linen dark:border-stone-700 hover:border-brass text-xs font-medium">Next →</button>
+              <button onclick="confirmEndDay('${selectedDate}')" ${!editable ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl text-xs font-semibold ${editable ? 'bg-forest text-cream hover:bg-forest-light' : 'bg-linen/60 dark:bg-stone-800 text-sepia cursor-not-allowed opacity-60'}">${ended ? '🔒 Locked' : '🌙 End Day'}</button>
+            </div>
+          </div>
+
+          ${!editable ? `<div class="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-brass/15 border border-brass/40 text-xs"><span>🔒</span><span>${escapeHtml(lockReason)}</span></div>` : ''}
+
+          <!-- ONLY HABITS FIRST ON MAIN PAGE -->
+          <section class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-5 classic-card space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif text-xl font-bold text-forest dark:text-brass-light">Daily Habits (${habitsDoneCount}/${(state.habits || []).length})</h3>
+              <span class="text-xs font-semibold text-brass">${pct}% Today • ☕ Coffee Fact on tick</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-linen dark:bg-stone-800 overflow-hidden">
+              <div class="h-full bg-forest dark:bg-brass transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${(state.habits || []).map(h => {
+                const checked = Boolean(dayHabits[h.id]);
+                return `
+                  <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-linen dark:border-stone-800 bg-parchment/40 dark:bg-stone-900/60 ${editable ? 'cursor-pointer hover:border-brass' : 'opacity-75 cursor-not-allowed'} transition">
+                    <input type="checkbox" class="planner-checkbox" ${checked ? 'checked' : ''} ${!editable ? 'disabled' : ''} onchange="toggleHabitForDay('${selectedDate}', '${h.id}', this.checked)" />
+                    <span class="text-sm font-medium flex-1 ${checked ? 'line-through text-sepia dark:text-stone-500' : ''}">${escapeHtml(h.name)}</span>
+                  </label>`;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- DAILY, WEEKLY & MONTHLY GOALS ON MAIN PAGE -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <section class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-5 classic-card space-y-3">
+              <div class="flex items-center justify-between"><h3 class="font-serif text-lg font-bold text-forest dark:text-brass-light">☀️ Daily Goals</h3><span class="text-[11px] text-sepia">${dGoals.filter(g => g.done).length}/${dGoals.length}</span></div>
+              ${!ended ? `<form onsubmit="addDailyGoal(event, '${selectedDate}')" class="flex gap-2"><input id="newDailyGoalInput" type="text" placeholder="Add daily task..." class="flex-1 px-3 py-1.5 rounded-xl border border-linen dark:border-stone-700 bg-parchment/50 dark:bg-stone-900 text-xs" /><button type="submit" class="px-3 py-1.5 rounded-xl bg-forest text-cream text-xs font-semibold">+</button></form>` : ''}
+              <div class="space-y-2">${dGoals.length === 0 ? `<p class="text-xs text-sepia italic py-2">No daily goals yet.</p>` : dGoals.map(g => `<div class="flex items-center gap-2.5 p-2 rounded-xl bg-parchment/40 dark:bg-stone-900/60 border border-linen/60 dark:border-stone-800"><input type="checkbox" class="planner-checkbox" ${g.done ? 'checked' : ''} ${!editable ? 'disabled' : ''} onchange="toggleDailyGoal('${selectedDate}', '${g.id}', this.checked)" /><span class="text-xs flex-1 ${g.done ? 'line-through text-sepia' : ''}">${escapeHtml(g.text)}</span></div>`).join('')}</div>
+            </section>
+
+            <section class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-5 classic-card space-y-3">
+              <div class="flex items-center justify-between"><h3 class="font-serif text-lg font-bold text-forest dark:text-brass-light">📋 Week ${wNum} Goals</h3><span class="text-[11px] text-sepia">${wGoals.filter(g => g.done).length}/${wGoals.length}</span></div>
+              <form onsubmit="addHubGoal(event, 'weekly', '${wKey}', 'mainWeekGoalInput')" class="flex gap-2"><input id="mainWeekGoalInput" type="text" placeholder="Add weekly goal..." class="flex-1 px-3 py-1.5 rounded-xl border border-linen dark:border-stone-700 bg-parchment/50 dark:bg-stone-900 text-xs" /><button type="submit" class="px-3 py-1.5 rounded-xl bg-forest text-cream text-xs font-semibold">+</button></form>
+              <div class="space-y-2">${wGoals.length === 0 ? `<p class="text-xs text-sepia italic py-2">No weekly goals yet.</p>` : wGoals.map(g => `<div class="flex items-center gap-2.5 p-2 rounded-xl bg-parchment/40 dark:bg-stone-900/60 border border-linen/60 dark:border-stone-800"><input type="checkbox" class="planner-checkbox" ${g.done ? 'checked' : ''} onchange="toggleHubGoal('weekly', '${wKey}', '${g.id}', this.checked)" /><span class="text-xs flex-1 ${g.done ? 'line-through text-sepia' : ''}">${escapeHtml(g.text)}</span></div>`).join('')}</div>
+            </section>
+
+            <section class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-5 classic-card space-y-3">
+              <div class="flex items-center justify-between"><h3 class="font-serif text-lg font-bold text-forest dark:text-brass-light">📆 ${MONTH_NAMES[monthIdx]} Goals</h3><span class="text-[11px] text-sepia">${mGoals.filter(g => g.done).length}/${mGoals.length}</span></div>
+              <form onsubmit="addHubGoal(event, 'monthly', '${mKey}', 'mainMonthGoalInput')" class="flex gap-2"><input id="mainMonthGoalInput" type="text" placeholder="Add monthly goal..." class="flex-1 px-3 py-1.5 rounded-xl border border-linen dark:border-stone-700 bg-parchment/50 dark:bg-stone-900 text-xs" /><button type="submit" class="px-3 py-1.5 rounded-xl bg-forest text-cream text-xs font-semibold">+</button></form>
+              <div class="space-y-2">${mGoals.length === 0 ? `<p class="text-xs text-sepia italic py-2">No monthly goals yet.</p>` : mGoals.map(g => `<div class="flex items-center gap-2.5 p-2 rounded-xl bg-parchment/40 dark:bg-stone-900/60 border border-linen/60 dark:border-stone-800"><input type="checkbox" class="planner-checkbox" ${g.done ? 'checked' : ''} onchange="toggleHubGoal('monthly', '${mKey}', '${g.id}', this.checked)" /><span class="text-xs flex-1 ${g.done ? 'line-through text-sepia' : ''}">${escapeHtml(g.text)}</span></div>`).join('')}</div>
+            </section>
+          </div>
+        </div>`;
+    }
+
+    function shiftDay(delta) {
       const d = parseISO(selectedDate);
       d.setDate(d.getDate() + delta);
-      selectedDate = toISO(d);
-      renderRollCallView();
+      if (d.getFullYear() === PLANNER_YEAR) { selectedDate = toISO(d); renderDayView(); }
     }
+    function jumpToDay(iso) { if (iso && iso.startsWith(String(PLANNER_YEAR))) { selectedDate = iso; renderDayView(); } }
 
-    function setRollCallFilterStatus(status) {
-      rollCallFilterStatus = status;
-      renderRollCallView();
-    }
-
-    function setRollCallSearch(val) {
-      rollCallSearch = val;
-      renderRollCallView();
-    }
-
-    function ensureDayRecord(dateIso, studentId) {
-      if (!state.records[dateIso]) state.records[dateIso] = {};
-      if (!state.records[dateIso][studentId]) {
-        state.records[dateIso][studentId] = { status: '', sparring: null, tags: [], note: '', absentReason: '' };
-      }
-      return state.records[dateIso][studentId];
-    }
-
-    function setAttendanceStatus(studentId, status) {
-      const rec = ensureDayRecord(selectedDate, studentId);
-      const nextStatus = rec.status === status ? '' : status;
-      rec.status = nextStatus;
-
-      if (nextStatus === 'absent') {
-        rec.sparring = null;
-        saveState();
-        renderRollCallView();
-        openAbsentReasonModal(studentId);
-        return;
-      } else {
-        rec.absentReason = '';
-      }
-
+    function toggleHabitForDay(iso, habitId, checked) {
+      if (!canEditDayRecords(iso)) { showToast(getDayLockReason(iso), 'error'); renderCurrentTab(); return; }
+      if (!state.habitLogs[iso]) state.habitLogs[iso] = {};
+      state.habitLogs[iso][habitId] = Boolean(checked);
       saveState();
-      renderRollCallView();
+      renderCurrentTab();
+      if (checked) {
+        const habit = (state.habits || []).find(h => h.id === habitId);
+        showCoffeeFactModal(habit?.name || 'Daily Habit');
+      }
     }
 
-    function openAbsentReasonModal(studentId) {
-      const stu = state.students.find(s => s.id === studentId);
-      if (!stu) return;
-      const rec = ensureDayRecord(selectedDate, studentId);
+    function addDailyGoal(e, iso) {
+      e.preventDefault();
+      const input = document.getElementById('newDailyGoalInput');
+      const text = (input?.value || '').trim();
+      if (!text) return;
+      if (!state.dailyGoals[iso]) state.dailyGoals[iso] = [];
+      state.dailyGoals[iso].push({ id: genId('dg'), text, done: false });
+      input.value = '';
+      saveState();
+      renderDayView();
+    }
+    function toggleDailyGoal(iso, id, done) {
+      if (!canEditDayRecords(iso)) return;
+      const g = (state.dailyGoals[iso] || []).find(x => x.id === id);
+      if (g) { g.done = Boolean(done); saveState(); renderDayView(); }
+    }
 
+    function addHubGoal(e, type, key, inputId) {
+      e.preventDefault();
+      const input = document.getElementById(inputId);
+      const text = (input?.value || '').trim();
+      if (!text) return;
+      const bucket = type === 'weekly' ? state.weeklyGoals : type === 'monthly' ? state.monthlyGoals : null;
+      if (bucket) { if (!bucket[key]) bucket[key] = []; bucket[key].push({ id: genId(type), text, done: false }); }
+      else if (type === 'yearly') { state.yearlyGoals.push({ id: genId('yr'), text, done: false }); }
+      input.value = '';
+      saveState();
+      renderCurrentTab();
+    }
+
+    function toggleHubGoal(type, key, id, done) {
+      const list = type === 'weekly' ? state.weeklyGoals[key] : type === 'monthly' ? state.monthlyGoals[key] : state.yearlyGoals;
+      const g = (list || []).find(x => x.id === id);
+      if (g) { g.done = Boolean(done); saveState(); renderCurrentTab(); }
+    }
+
+    function confirmEndDay(iso) {
       openModal(`
         <div class="space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-            <div>
-              <h2 class="text-lg font-bold text-rose-600 dark:text-rose-400">Absent Reason — ${escapeHtml(stu.name)}</h2>
-              <p class="text-xs text-slate-500">${formatLongDate(selectedDate)}</p>
-            </div>
-            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg">✕</button>
+          <h2 class="font-serif text-xl font-bold text-forest dark:text-brass-light">🌙 End &amp; Lock ${formatShortDate(iso)}?</h2>
+          <p class="text-sm text-sepia">Once ended, today’s habits and daily goals are permanently locked as your 2027 record.</p>
+          <div class="flex gap-2 justify-end">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-linen text-xs font-semibold">Cancel</button>
+            <button onclick="state.endedDays['${iso}']=true; saveState(); closeModal(); renderDayView(); showToast('Day locked!', 'success');" class="px-4 py-2 rounded-xl bg-forest text-cream text-xs font-semibold">Yes, Lock Day</button>
           </div>
-
-          <form onsubmit="saveAbsentReason(event, '${studentId}')" class="space-y-3.5">
-            <div>
-              <p class="text-xs font-semibold text-slate-500 mb-2">Quick Select Reason</p>
-              <div class="flex flex-wrap gap-1.5">
-                ${ABSENT_REASONS.map(reason => `
-                  <button type="button" onclick="selectQuickAbsentReason('${escapeHtml(reason)}')" class="px-2.5 py-1 rounded-full text-xs border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-rose-500 hover:text-rose-600 dark:hover:text-rose-400 transition">
-                    ${escapeHtml(reason)}
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Reason for Absence</label>
-              <input id="absentReasonInput" type="text" value="${escapeHtml(rec.absentReason || '')}" placeholder="e.g., Fever, ankle sprain, school exams..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
-            </div>
-
-            <div class="flex gap-2 justify-end pt-2">
-              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Skip</button>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold hover:opacity-90">Save Reason</button>
-            </div>
-          </form>
-        </div>
-      `);
-      setTimeout(() => document.getElementById('absentReasonInput')?.focus(), 50);
+        </div>`);
     }
 
-    function selectQuickAbsentReason(reason) {
-      const input = document.getElementById('absentReasonInput');
-      if (input) {
-        input.value = reason;
-        input.focus();
-      }
-    }
-
-    function saveAbsentReason(e, studentId) {
-      e.preventDefault();
-      const rec = ensureDayRecord(selectedDate, studentId);
-      rec.status = 'absent';
-      rec.sparring = null;
-      rec.absentReason = (document.getElementById('absentReasonInput')?.value || '').trim();
-      saveState();
-      closeModal();
-      renderRollCallView();
-      showToast('Absent reason saved!', 'info');
-    }
-
-    function setSparringScore(studentId, score) {
-      const rec = ensureDayRecord(selectedDate, studentId);
-      if (!rec.status || rec.status === 'absent') {
-        rec.status = 'present';
-        rec.absentReason = '';
-      }
-      rec.sparring = rec.sparring === score ? null : score;
-      saveState();
-      renderRollCallView();
-    }
-
-    function markAllPresent() {
-      if (!state.students.length) {
-        showToast('Add students first before marking attendance.', 'error');
-        return;
-      }
-      state.students.forEach(s => {
-        const rec = ensureDayRecord(selectedDate, s.id);
-        if (!rec.status) rec.status = 'present';
-      });
-      saveState();
-      renderRollCallView();
-      showToast('Unmarked students set to Present!', 'success');
-    }
-
-    function openSessionNoteModal(studentId) {
-      const stu = state.students.find(s => s.id === studentId);
-      if (!stu) return;
-      const rec = ensureDayRecord(selectedDate, studentId);
-      const selectedTags = new Set(rec.tags || []);
-
-      openModal(`
-        <div class="space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-            <div>
-              <h2 class="text-lg font-bold">Sparring Notes — ${escapeHtml(stu.name)}</h2>
-              <p class="text-xs text-slate-500">${formatLongDate(selectedDate)}</p>
-            </div>
-            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg">✕</button>
-          </div>
-          <form onsubmit="saveSessionNote(event, '${studentId}')" class="space-y-4">
-            <div>
-              <p class="text-xs font-semibold text-slate-500 mb-2">Sparring Focus Tags</p>
-              <div class="flex flex-wrap gap-1.5" id="noteTagsWrap">
-                ${SPARRING_TAGS.map(tag => {
-                  const active = selectedTags.has(tag);
-                  return `
-                    <label class="cursor-pointer">
-                      <input type="checkbox" value="${escapeHtml(tag)}" class="hidden peer" ${active ? 'checked' : ''} />
-                      <span class="inline-block px-2.5 py-1 rounded-full text-xs border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 transition">
-                        ${escapeHtml(tag)}
-                      </span>
-                    </label>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Coach Feedback</label>
-              <textarea id="sessionNoteInput" rows="4" placeholder="e.g., Great head movement in round 2, keep hands up on exit..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">${escapeHtml(rec.note || '')}</textarea>
-            </div>
-            <div class="flex gap-2 justify-end">
-              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancel</button>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold hover:opacity-90">Save Note</button>
-            </div>
-          </form>
-        </div>
-      `);
-    }
-
-    function saveSessionNote(e, studentId) {
-      e.preventDefault();
-      const rec = ensureDayRecord(selectedDate, studentId);
-      const checked = Array.from(document.querySelectorAll('#noteTagsWrap input:checked')).map(el => el.value);
-      rec.tags = checked;
-      rec.note = (document.getElementById('sessionNoteInput')?.value || '').trim();
-      saveState();
-      closeModal();
-      renderRollCallView();
-      showToast('Session notes saved!', 'success');
-    }
-
-    function renderRollCallView() {
+    /* =========================================================================
+       8. TAB 2: WEEK & HABITS MATRIX
+       ========================================================================= */
+    function renderWeekView() {
+      const dates = getWeekDates(selectedWeek);
       const container = document.getElementById('mainContent');
-      if (!container) return;
-
-      const dayRecords = state.records[selectedDate] || {};
-      const filtered = state.students.filter(s => {
-        const rec = dayRecords[s.id];
-        const status = rec?.status || 'unmarked';
-        const matchStatus = rollCallFilterStatus === 'All' || status === rollCallFilterStatus;
-        const matchSearch = !rollCallSearch.trim() || s.name.toLowerCase().includes(rollCallSearch.trim().toLowerCase());
-        return matchStatus && matchSearch;
-      });
-
-      let presentToday = 0, absentToday = 0, lateToday = 0, sparSum = 0, sparCount = 0;
-      state.students.forEach(s => {
-        const r = dayRecords[s.id];
-        if (!r) return;
-        if (r.status === 'present') presentToday++;
-        else if (r.status === 'late') lateToday++;
-        else if (r.status === 'absent') absentToday++;
-        if (typeof r.sparring === 'number') { sparSum += r.sparring; sparCount++; }
-      });
-
       container.innerHTML = `
         <div class="space-y-6">
-          <!-- Header & Date Selector -->
-          <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
-              <span class="text-xs uppercase tracking-widest font-bold text-rose-600 dark:text-rose-400">Training Session</span>
-              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">${formatLongDate(selectedDate)}</h2>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-              <button onclick="shiftRollCallDate(-1)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold">← Prev</button>
-              <input type="date" value="${selectedDate}" onchange="changeRollCallDate(this.value)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold" />
-              <button onclick="shiftRollCallDate(1)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold">Next →</button>
-              <button onclick="changeRollCallDate('${toISO(new Date())}')" class="px-3 py-2 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold">Today</button>
-            </div>
-          </div>
-
-          <!-- Daily KPI Strip -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-              <p class="text-xs text-slate-500">Present</p>
-              <p class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">${presentToday}</p>
-            </div>
-            <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-              <p class="text-xs text-slate-500">Late</p>
-              <p class="text-2xl font-extrabold text-amber-500 mt-1">${lateToday}</p>
-            </div>
-            <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-              <p class="text-xs text-slate-500">Absent</p>
-              <p class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">${absentToday}</p>
-            </div>
-            <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-              <p class="text-xs text-slate-500">Avg Sparring Today</p>
-              <p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">${sparCount ? `${(sparSum / sparCount).toFixed(1)}<span class="text-xs font-medium text-slate-400">/10</span>` : '—'}</p>
-            </div>
-          </div>
-
-          <!-- Filter & Quick Action Bar -->
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2 flex-1">
-              <input type="text" value="${escapeHtml(rollCallSearch)}" oninput="setRollCallSearch(this.value)" placeholder="Search student name..." class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-carddark text-xs flex-1 min-w-[180px] focus:outline-none focus:ring-2 focus:ring-rose-500" />
-              <select onchange="setRollCallFilterStatus(this.value)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-carddark text-xs font-medium">
-                <option value="All" ${rollCallFilterStatus === 'All' ? 'selected' : ''}>All Students</option>
-                <option value="present" ${rollCallFilterStatus === 'present' ? 'selected' : ''}>Present</option>
-                <option value="late" ${rollCallFilterStatus === 'late' ? 'selected' : ''}>Late</option>
-                <option value="absent" ${rollCallFilterStatus === 'absent' ? 'selected' : ''}>Absent</option>
-                <option value="unmarked" ${rollCallFilterStatus === 'unmarked' ? 'selected' : ''}>Unmarked</option>
-              </select>
-            </div>
+          <div class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-5 classic-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div><span class="text-xs uppercase tracking-widest font-semibold text-brass">Weekly Tracker</span><h2 class="font-serif text-2xl font-bold text-forest dark:text-brass-light">Week ${selectedWeek} Habits</h2></div>
             <div class="flex items-center gap-2">
-              <button onclick="markAllPresent()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">✓ Mark All Present</button>
-              <button onclick="openStudentModal()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold hover:opacity-90 transition">+ Add Student</button>
+              <button onclick="setSelectedWeek(${Math.max(1, selectedWeek - 1)})" class="px-3 py-1.5 rounded-xl border border-linen text-xs">← Prev</button>
+              <span class="text-xs font-bold px-2">W${pad2(selectedWeek)}</span>
+              <button onclick="setSelectedWeek(${Math.min(52, selectedWeek + 1)})" class="px-3 py-1.5 rounded-xl border border-linen text-xs">Next →</button>
             </div>
           </div>
 
-          <!-- Student Attendance & Sparring Cards -->
-          ${state.students.length === 0 ? `
-            <div class="bg-white dark:bg-carddark border border-dashed border-slate-300 dark:border-slate-700 rounded-3xl p-10 text-center space-y-4">
-              <div class="text-4xl">🥊</div>
-              <h3 class="text-lg font-bold">No students in your roster yet</h3>
-              <p class="text-xs text-slate-500 max-w-md mx-auto">Add your students to start tracking daily attendance and 1–10 sparring performance, or load sample academy data to preview the graphs.</p>
-              <div class="flex flex-wrap justify-center gap-2 pt-2">
-                <button onclick="openStudentModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold">+ Add First Student</button>
-                <button onclick="loadDemoData()" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">✨ Load Demo Academy</button>
-              </div>
-            </div>
-          ` : `
-            <div class="space-y-3">
-              ${filtered.length === 0 ? `<p class="text-center text-xs text-slate-500 py-8">No students match your filter.</p>` : ''}
-              ${filtered.map(stu => {
-                const rec = dayRecords[stu.id] || { status: '', sparring: null, tags: [], note: '', absentReason: '' };
-                const stats = computeStudentStats(stu.id);
-                const isAbsent = rec.status === 'absent';
-                const initial = (stu.name[0] || 'S').toUpperCase();
-                const age = calculateAge(stu.dob);
-
-                return `
-                  <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                      <!-- Student Identity -->
-                      <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 font-bold text-sm flex items-center justify-center shrink-0 text-slate-700 dark:text-slate-200">
-                          ${initial}
-                        </div>
-                        <div class="min-w-0">
-                          <div class="flex items-center gap-2 flex-wrap">
-                            <h3 class="font-bold text-sm sm:text-base truncate">${escapeHtml(stu.name)}</h3>
-                            ${stu.dob ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">🎂 ${age !== null ? `${age} yrs` : escapeHtml(stu.dob)}</span>` : ''}
-                            ${stu.weightClass ? `<span class="text-[10px] text-slate-400">${escapeHtml(stu.weightClass)}</span>` : ''}
-                          </div>
-                          <p class="text-[11px] text-slate-500 mt-0.5">
-                            Overall: <strong class="text-emerald-600 dark:text-emerald-400">${stats.attendancePct}%</strong> attend •
-                            Avg Sparring: <strong class="text-rose-600 dark:text-rose-400">${stats.avgSparring !== null ? stats.avgSparring + '/10' : '—'}</strong>
-                          </p>
-                        </div>
-                      </div>
-
-                      <!-- Attendance Buttons + Quick Actions -->
-                      <div class="flex flex-wrap items-center gap-2">
-                        <div class="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 p-1 bg-slate-50 dark:bg-slate-900">
-                          <button onclick="setAttendanceStatus('${stu.id}', 'present')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${rec.status === 'present' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">Present</button>
-                          <button onclick="setAttendanceStatus('${stu.id}', 'late')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${rec.status === 'late' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">Late</button>
-                          <button onclick="setAttendanceStatus('${stu.id}', 'absent')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${rec.status === 'absent' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">Absent</button>
-                        </div>
-
-                        <button onclick="openSessionNoteModal('${stu.id}')" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition" title="Add sparring notes">
-                          📝 ${rec.note || (rec.tags && rec.tags.length) ? 'Edit Note' : 'Note'}
-                        </button>
-                        <button onclick="viewStudentGraphs('${stu.id}')" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition" title="View Graphs">
-                          📈
-                        </button>
-                      </div>
-                    </div>
-
-                    ${isAbsent ? `
-                      <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-xs">
-                        <div class="text-rose-700 dark:text-rose-300">
-                          <span class="font-semibold">Absent Reason:</span>
-                          ${rec.absentReason ? escapeHtml(rec.absentReason) : '<span class="italic opacity-75">No reason added yet</span>'}
-                        </div>
-                        <button onclick="openAbsentReasonModal('${stu.id}')" class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:underline">
-                          ${rec.absentReason ? '✎ Edit Reason' : '+ Add Reason'}
-                        </button>
-                      </div>
-                    ` : ''}
-
-                    <!-- Sparring Performance Selector (1 to 10) -->
-                    <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80 space-y-2 ${isAbsent ? 'opacity-45' : ''}">
-                      <div class="flex items-center justify-between text-xs">
-                        <span class="font-semibold text-slate-500 dark:text-slate-400">Sparring Performance (1–10)</span>
-                        <span class="font-bold ${rec.sparring ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'}">${rec.sparring ? `${rec.sparring} / 10` : 'Not rated'}</span>
-                      </div>
-                      <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
-                        ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => {
-                          const active = rec.sparring === n;
-                          const colorClass = active
-                            ? (n >= 8 ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                              : n >= 5 ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
-                              : 'bg-amber-500 text-white border-amber-500 shadow-xs')
-                            : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-rose-400';
-                          return `
-                            <button type="button" onclick="setSparringScore('${stu.id}', ${n})" class="py-2 rounded-xl border text-xs font-bold transition ${colorClass}">
-                              ${n}
-                            </button>
-                          `;
-                        }).join('')}
-                      </div>
-
-                      ${(rec.tags?.length || rec.note) ? `
-                        <div class="pt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                          ${(rec.tags || []).map(t => `<span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">${escapeHtml(t)}</span>`).join('')}
-                          ${rec.note ? `<span class="italic truncate max-w-full">“${escapeHtml(rec.note)}”</span>` : ''}
-                        </div>
-                      ` : ''}
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          `}
-        </div>
-      `;
-    }
-
-    /* =========================================================================
-       9. TAB 2 — STUDENTS ROSTER (ADD / EDIT / DELETE WITH DATE OF BIRTH)
-       ========================================================================= */
-    function openStudentModal(studentId = null) {
-      const stu = studentId ? state.students.find(s => s.id === studentId) : null;
-      openModal(`
-        <div class="space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-            <h2 class="text-lg font-bold">${stu ? 'Edit Student' : 'Add New Student'}</h2>
-            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg">✕</button>
-          </div>
-          <form onsubmit="saveStudent(event, '${stu ? stu.id : ''}')" class="space-y-3.5 text-xs">
-            <div>
-              <label class="block font-semibold text-slate-500 mb-1">Full Name *</label>
-              <input id="stuNameInput" type="text" required value="${escapeHtml(stu?.name || '')}" placeholder="e.g., Aarav Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block font-semibold text-slate-500 mb-1">Date of Birth</label>
-                <input id="stuDobInput" type="date" max="${toISO(new Date())}" value="${escapeHtml(stu?.dob || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
-              </div>
-              <div>
-                <label class="block font-semibold text-slate-500 mb-1">Weight Class / Group</label>
-                <input id="stuWeightInput" type="text" value="${escapeHtml(stu?.weightClass || '')}" placeholder="e.g., 65 kg / Lightweight" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm" />
-              </div>
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-500 mb-1">Phone / Contact (Optional)</label>
-              <input id="stuPhoneInput" type="text" value="${escapeHtml(stu?.phone || '')}" placeholder="e.g., +91 98765 43210" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm" />
-            </div>
-            <div class="flex gap-2 justify-end pt-2">
-              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold">Cancel</button>
-              <button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 dark:bg-rose-600 text-white font-semibold hover:opacity-90">${stu ? 'Save Changes' : 'Add Student'}</button>
-            </div>
-          </form>
-        </div>
-      `);
-    }
-
-    function saveStudent(e, existingId) {
-      e.preventDefault();
-      const name = (document.getElementById('stuNameInput')?.value || '').trim();
-      const dob = (document.getElementById('stuDobInput')?.value || '').trim();
-      const weightClass = (document.getElementById('stuWeightInput')?.value || '').trim();
-      const phone = (document.getElementById('stuPhoneInput')?.value || '').trim();
-      if (!name) return;
-
-      if (existingId) {
-        const stu = state.students.find(s => s.id === existingId);
-        if (stu) {
-          stu.name = name;
-          stu.dob = dob;
-          stu.weightClass = weightClass;
-          stu.phone = phone;
-        }
-        showToast('Student updated!', 'success');
-      } else {
-        const newStu = { id: genId('stu'), name, dob, weightClass, phone, joinedAt: toISO(new Date()) };
-        state.students.push(newStu);
-        if (!selectedStudentId) selectedStudentId = newStu.id;
-        showToast(`${name} added to roster!`, 'success');
-      }
-
-      saveState();
-      closeModal();
-      renderCurrentTab();
-    }
-
-    function confirmDeleteStudent(studentId) {
-      const stu = state.students.find(s => s.id === studentId);
-      if (!stu) return;
-      openModal(`
-        <div class="space-y-4">
-          <h2 class="text-lg font-bold text-rose-600 dark:text-rose-400">Remove ${escapeHtml(stu.name)}?</h2>
-          <p class="text-sm text-slate-600 dark:text-slate-300">This will remove the student and their attendance &amp; sparring history from your roster.</p>
-          <div class="flex gap-2 justify-end pt-2">
-            <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancel</button>
-            <button onclick="deleteStudent('${studentId}')" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Remove Student</button>
-          </div>
-        </div>
-      `);
-    }
-
-    function deleteStudent(studentId) {
-      state.students = state.students.filter(s => s.id !== studentId);
-      Object.keys(state.records || {}).forEach(d => {
-        if (state.records[d]) delete state.records[d][studentId];
-      });
-      if (selectedStudentId === studentId) {
-        selectedStudentId = state.students[0]?.id || null;
-      }
-      saveState();
-      closeModal();
-      renderCurrentTab();
-      showToast('Student removed.', 'info');
-    }
-
-    function viewStudentGraphs(studentId) {
-      selectedStudentId = studentId;
-      analyticsMode = 'student';
-      switchTab('analytics');
-    }
-
-    function renderStudentsView() {
-      const container = document.getElementById('mainContent');
-      if (!container) return;
-
-      container.innerHTML = `
-        <div class="space-y-6">
-          <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <span class="text-xs uppercase tracking-widest font-bold text-rose-600 dark:text-rose-400">Academy Roster</span>
-              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">Students (${state.students.length})</h2>
-            </div>
-            <button onclick="openStudentModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold hover:opacity-90 transition">+ Add Student</button>
-          </div>
-
-          ${state.students.length === 0 ? `
-            <div class="bg-white dark:bg-carddark border border-dashed border-slate-300 dark:border-slate-700 rounded-3xl p-10 text-center space-y-3">
-              <div class="text-4xl">🥊</div>
-              <p class="text-sm font-semibold">No students added yet.</p>
-              <button onclick="openStudentModal()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold">+ Add First Student</button>
-            </div>
-          ` : `
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              ${state.students.map(stu => {
-                const st = computeStudentStats(stu.id);
-                const initial = (stu.name[0] || 'S').toUpperCase();
-                return `
-                  <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs space-y-4">
-                    <div class="flex items-start justify-between gap-3">
-                      <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 font-extrabold text-base flex items-center justify-center shrink-0">${initial}</div>
-                        <div class="min-w-0">
-                          <h3 class="font-bold text-base truncate">${escapeHtml(stu.name)}</h3>
-                          <p class="text-xs text-slate-500">
-                            ${stu.dob ? `DOB: ${escapeHtml(formatDobDisplay(stu.dob))}` : 'DOB not set'}${stu.weightClass ? ` • ${escapeHtml(stu.weightClass)}` : ''}
-                          </p>
-                          ${stu.phone ? `<p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(stu.phone)}</p>` : ''}
-                        </div>
-                      </div>
-                      <div class="flex items-center gap-1 shrink-0">
-                        <button onclick="openStudentModal('${stu.id}')" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-xs" title="Edit">✎</button>
-                        <button onclick="confirmDeleteStudent('${stu.id}')" class="p-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-500 text-xs" title="Delete">🗑</button>
-                      </div>
-                    </div>
-
-                    <div class="grid grid-cols-3 gap-2 text-center">
-                      <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
-                        <p class="text-[10px] text-slate-500 uppercase">Consistency</p>
-                        <p class="text-base font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">${st.attendancePct}%</p>
-                      </div>
-                      <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
-                        <p class="text-[10px] text-slate-500 uppercase">Avg Sparring</p>
-                        <p class="text-base font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">${st.avgSparring !== null ? `${st.avgSparring}/10` : '—'}</p>
-                      </div>
-                      <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
-                        <p class="text-[10px] text-slate-500 uppercase">Sessions</p>
-                        <p class="text-base font-extrabold mt-0.5">${st.totalSessions}</p>
-                      </div>
-                    </div>
-
-                    <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
-                      <span>P: <strong class="text-emerald-600">${st.presentCount}</strong> • L: <strong class="text-amber-500">${st.lateCount}</strong> • A: <strong class="text-rose-500">${st.absentCount}</strong></span>
-                      <button onclick="viewStudentGraphs('${stu.id}')" class="text-rose-600 dark:text-rose-400 font-semibold hover:underline">View Graphs →</button>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          `}
-        </div>
-      `;
-    }
-
-    /* =========================================================================
-       10. TAB 3 — PERFORMANCE GRAPHS (ATTENDANCE CONSISTENCY + SPARRING)
-       ========================================================================= */
-    function setAnalyticsMode(mode) {
-      analyticsMode = mode;
-      renderAnalyticsView();
-    }
-
-    function setAnalyticsStudent(studentId) {
-      selectedStudentId = studentId;
-      renderAnalyticsView();
-    }
-
-    function renderAnalyticsView() {
-      const container = document.getElementById('mainContent');
-      if (!container) return;
-
-      if (!state.students.length) {
-        container.innerHTML = `
-          <div class="bg-white dark:bg-carddark border border-dashed border-slate-300 dark:border-slate-700 rounded-3xl p-10 text-center space-y-4">
-            <div class="text-4xl">📈</div>
-            <h3 class="text-lg font-bold">No performance data to chart yet</h3>
-            <p class="text-xs text-slate-500">Add students and log attendance + sparring scores—or load Demo Data to preview the graphs right away.</p>
-            <button onclick="loadDemoData()" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold">✨ Load Demo Academy</button>
-          </div>
-        `;
-        return;
-      }
-
-      if (!selectedStudentId || !state.students.some(s => s.id === selectedStudentId)) {
-        selectedStudentId = state.students[0].id;
-      }
-
-      const activeStudent = state.students.find(s => s.id === selectedStudentId);
-      const st = computeStudentStats(selectedStudentId);
-
-      container.innerHTML = `
-        <div class="space-y-6">
-          <!-- Header & Mode Switcher -->
-          <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <span class="text-xs uppercase tracking-widest font-bold text-rose-600 dark:text-rose-400">Analytics &amp; Trends</span>
-              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">Performance Graphs</h2>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 p-1 bg-slate-50 dark:bg-slate-900">
-                <button onclick="setAnalyticsMode('student')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${analyticsMode === 'student' ? 'bg-slate-900 dark:bg-rose-600 text-white' : 'text-slate-500'}">Individual Student</button>
-                <button onclick="setAnalyticsMode('overview')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${analyticsMode === 'overview' ? 'bg-slate-900 dark:bg-rose-600 text-white' : 'text-slate-500'}">All Students</button>
-              </div>
-
-              ${analyticsMode === 'student' ? `
-                <select onchange="setAnalyticsStudent(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold">
-                  ${state.students.map(s => {
-                    const age = calculateAge(s.dob);
-                    return `<option value="${s.id}" ${s.id === selectedStudentId ? 'selected' : ''}>${escapeHtml(s.name)}${age !== null ? ` (${age} yrs)` : ''}</option>`;
-                  }).join('')}
-                </select>
-              ` : ''}
-            </div>
-          </div>
-
-          ${analyticsMode === 'student' ? `
-            <!-- Individual Student KPIs -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-                <p class="text-xs text-slate-500">Attendance Consistency</p>
-                <p class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">${st.attendancePct}%</p>
-              </div>
-              <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-                <p class="text-xs text-slate-500">Sessions Logged</p>
-                <p class="text-2xl font-extrabold mt-1">${st.totalSessions}</p>
-              </div>
-              <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-                <p class="text-xs text-slate-500">Avg Sparring Score</p>
-                <p class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">${st.avgSparring !== null ? `${st.avgSparring}/10` : '—'}</p>
-              </div>
-              <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-                <p class="text-xs text-slate-500">Best Sparring</p>
-                <p class="text-2xl font-extrabold text-amber-500 mt-1">${st.bestSpar !== null ? `${st.bestSpar}/10` : '—'}</p>
-              </div>
-            </div>
-
-            <!-- Two Individual Charts -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-xs space-y-3">
-                <div class="flex items-center justify-between">
-                  <h3 class="font-bold text-base">Attendance Consistency (%)</h3>
-                  <span class="text-[11px] text-slate-400">Hover for session status</span>
-                </div>
-                <div class="h-64 relative"><canvas id="attendanceCanvas"></canvas></div>
-              </div>
-              <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-xs space-y-3">
-                <div class="flex items-center justify-between">
-                  <h3 class="font-bold text-base">Sparring Performance (1–10)</h3>
-                  <span class="text-[11px] text-slate-400">Hover for coach notes</span>
-                </div>
-                <div class="h-64 relative"><canvas id="sparringCanvas"></canvas></div>
-              </div>
-            </div>
-
-            <!-- Session History Table -->
-            <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-xs space-y-3 overflow-x-auto">
-              <h3 class="font-bold text-base">Session History — ${escapeHtml(activeStudent?.name || '')}</h3>
-              ${st.history.length === 0 ? `<p class="text-xs text-slate-500 py-4 text-center">No sessions logged for this student yet.</p>` : `
-                <table class="w-full min-w-[540px] text-left text-xs border-collapse">
-                  <thead>
-                    <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500">
-                      <th class="py-2.5 pr-3">Date</th>
-                      <th class="py-2.5 px-3">Attendance</th>
-                      <th class="py-2.5 px-3">Sparring</th>
-                      <th class="py-2.5 pl-3">Details / Absent Reason / Notes</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
-                    ${[...st.history].reverse().map(row => {
-                      const badge = row.status === 'present'
-                        ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
-                        : row.status === 'late'
-                        ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300'
-                        : 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300';
-                      return `
-                        <tr>
-                          <td class="py-2.5 pr-3 font-semibold whitespace-nowrap">${formatShortDate(row.date)}</td>
-                          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badge}">${row.status}</span></td>
-                          <td class="py-2.5 px-3 font-bold">${row.sparring !== null ? `${row.sparring}/10` : '—'}</td>
-                          <td class="py-2.5 pl-3 text-slate-600 dark:text-slate-300">
-                            ${row.status === 'absent' && row.absentReason ? `<span class="inline-block mr-1 px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 text-[10px] font-semibold">Reason: ${escapeHtml(row.absentReason)}</span>` : ''}
-                            ${row.tags.map(t => `<span class="inline-block mr-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px]">${escapeHtml(t)}</span>`).join('')}
-                            ${escapeHtml(row.note)}
-                          </td>
-                        </tr>
-                      `;
+          <div class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-5 classic-card space-y-4 overflow-x-auto">
+            <form onsubmit="addHabit(event)" class="flex gap-2">
+              <input id="newHabitInput" type="text" placeholder="Add a new daily habit..." class="flex-1 px-3.5 py-2 rounded-xl border border-linen dark:border-stone-700 bg-parchment/50 dark:bg-stone-900 text-xs" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-forest text-cream text-xs font-semibold">+ Add Habit</button>
+            </form>
+            <table class="w-full min-w-[520px] text-xs border-collapse">
+              <thead><tr class="border-b border-linen dark:border-stone-800 text-sepia"><th class="text-left py-2 pr-3">Habit</th>${dates.map(d => `<th class="py-2 text-center">${formatShortDate(d)}</th>`).join('')}<th class="py-2"></th></tr></thead>
+              <tbody class="divide-y divide-linen/60 dark:divide-stone-800">
+                ${(state.habits || []).map(h => `
+                  <tr>
+                    <td class="py-3 pr-3 font-medium">${escapeHtml(h.name)}</td>
+                    ${dates.map(d => {
+                      const checked = Boolean(state.habitLogs[d]?.[h.id]);
+                      const ed = canEditDayRecords(d);
+                      return `<td class="py-3 text-center"><input type="checkbox" class="planner-checkbox" ${checked ? 'checked' : ''} ${!ed ? 'disabled' : ''} onchange="toggleHabitForDay('${d}', '${h.id}', this.checked)" /></td>`;
                     }).join('')}
-                  </tbody>
-                </table>
-              `}
-            </div>
-          ` : `
-            <!-- All Students Comparison Chart -->
-            <div class="bg-white dark:bg-carddark border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-xs space-y-3">
-              <div class="flex items-center justify-between flex-wrap gap-2">
-                <h3 class="font-bold text-base">Academy Comparison: Attendance % vs. Avg Sparring</h3>
-                <span class="text-[11px] text-slate-400">Sparring score scaled ×10 for visual comparison</span>
-              </div>
-              <div class="h-80 relative"><canvas id="comparisonCanvas"></canvas></div>
-            </div>
-          `}
-        </div>
-      `;
-
-      renderChartsForAnalytics(st);
+                    <td class="py-3 text-right"><button onclick="deleteHabit('${h.id}')" class="text-burgundy hover:underline">✕</button></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+    function setSelectedWeek(w) { selectedWeek = w; renderWeekView(); }
+    function addHabit(e) {
+      e.preventDefault();
+      const input = document.getElementById('newHabitInput');
+      const name = (input?.value || '').trim();
+      if (!name) return;
+      state.habits.push({ id: genId('h'), name });
+      input.value = '';
+      saveState();
+      renderWeekView();
+    }
+    function deleteHabit(id) {
+      state.habits = state.habits.filter(h => h.id !== id);
+      saveState();
+      renderWeekView();
     }
 
-    function renderChartsForAnalytics(st) {
-      if (typeof Chart === 'undefined') return;
-      const isDark = document.documentElement.classList.contains('dark');
-      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
-      const tickColor = isDark ? '#94a3b8' : '#64748b';
+    /* =========================================================================
+       9. TAB 3: BOOKSHELF & OPEN-BOOK JOURNAL
+       ========================================================================= */
+    function openAddBookModal() {
+      const colors = ['#1f3a2e', '#1b2f4b', '#5e1f27', '#2c3531', '#4a1d42', '#7a4b2a'];
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-linen pb-3"><h2 class="font-serif text-xl font-bold text-forest dark:text-brass-light">📚 Add a Book</h2><button onclick="closeModal()" class="text-sepia text-lg">✕</button></div>
+          <form onsubmit="saveNewBook(event)" class="space-y-3 text-xs">
+            <div><label class="block font-semibold text-sepia mb-1">Book Title *</label><input id="newBookTitle" type="text" required placeholder="e.g., Meditations" class="w-full px-3.5 py-2 rounded-xl border border-linen bg-parchment/50 dark:bg-stone-900 text-sm" /></div>
+            <div><label class="block font-semibold text-sepia mb-1">Author</label><input id="newBookAuthor" type="text" placeholder="e.g., Marcus Aurelius" class="w-full px-3.5 py-2 rounded-xl border border-linen bg-parchment/50 dark:bg-stone-900 text-sm" /></div>
+            <div><label class="block font-semibold text-sepia mb-1">Spine Color</label><div class="flex gap-2">${colors.map((c, i) => `<label class="cursor-pointer"><input type="radio" name="bookColor" value="${c}" class="hidden peer" ${i === 0 ? 'checked' : ''} /><span class="block w-8 h-8 rounded-full border-2 border-transparent peer-checked:border-brass" style="background:${c}"></span></label>`).join('')}</div></div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-forest text-cream text-xs font-semibold">Place on Bookshelf</button>
+          </form>
+        </div>`);
+    }
+    function saveNewBook(e) {
+      e.preventDefault();
+      const title = (document.getElementById('newBookTitle')?.value || '').trim();
+      const author = (document.getElementById('newBookAuthor')?.value || '').trim();
+      const color = document.querySelector('input[name="bookColor"]:checked')?.value || '#1f3a2e';
+      if (!title) return;
+      const b = { id: genId('book'), title, author, color, notes: '' };
+      state.books.push(b);
+      selectedBookId = b.id;
+      saveState();
+      closeModal();
+      renderBooksView();
+    }
+    function selectBook(id) { selectedBookId = id; renderBooksView(); }
+    function updateBookNotes(id, val) { const b = state.books.find(x => x.id === id); if (b) { b.notes = val; saveState(); } }
+    function deleteBook(id) { state.books = state.books.filter(x => x.id !== id); selectedBookId = state.books[0]?.id || null; saveState(); renderBooksView(); }
 
-      if (analyticsMode === 'student') {
-        const labels = st.history.map(h => formatShortDate(h.date));
-        const consistencySeries = st.history.map(h => h.runningConsistency);
-        const sparringSeries = st.history.map(h => h.sparring);
+    function renderBooksView() {
+      const books = state.books || [];
+      if (!selectedBookId && books.length) selectedBookId = books[0].id;
+      const activeBook = books.find(b => b.id === selectedBookId) || null;
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-6">
+          <div class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-5 classic-card flex items-center justify-between gap-4">
+            <div><span class="text-xs uppercase tracking-widest font-semibold text-brass">Personal Library</span><h2 class="font-serif text-2xl sm:text-3xl font-bold text-forest dark:text-brass-light">Bookshelf &amp; Marginalia</h2></div>
+            <button onclick="openAddBookModal()" class="px-4 py-2.5 rounded-xl bg-forest text-cream text-xs font-semibold">+ Add Book</button>
+          </div>
+          <div class="rounded-3xl border border-brass/40 bg-parchment/80 dark:bg-stone-900 p-6 classic-card space-y-2">
+            <div class="flex flex-wrap items-end gap-3 min-h-[150px] border-b-8 border-[#5c3d2e] pb-3 px-2">
+              ${books.length === 0 ? `<p class="text-xs text-sepia italic">Your bookshelf is empty.</p>` : books.map(b => `
+                <button onclick="selectBook('${b.id}')" class="w-16 h-36 rounded-t-lg text-cream p-2 shadow-md transition flex flex-col justify-between items-center text-center border-r-2 border-black/25 ${b.id === selectedBookId ? '-translate-y-3 ring-2 ring-brass' : 'hover:-translate-y-2'}" style="background:${b.color || '#1f3a2e'}">
+                  <span class="text-[9px] opacity-75 line-clamp-1">${escapeHtml(b.author || 'Note')}</span>
+                  <span class="font-serif text-[11px] font-bold leading-tight line-clamp-3">${escapeHtml(b.title)}</span>
+                  <span class="w-6 h-0.5 bg-brass/80 rounded-full"></span>
+                </button>`).join('')}
+            </div>
+            <p class="text-[11px] text-sepia">Click any book spine to open its pages and write important lines.</p>
+          </div>
+          ${activeBook ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 rounded-3xl overflow-hidden border-2 border-brass/50 shadow-xl bg-cream dark:bg-mahogany">
+              <div class="p-8 flex flex-col justify-between text-cream" style="background: linear-gradient(135deg, ${activeBook.color || '#1f3a2e'} 0%, #141210 140%);">
+                <div class="space-y-3"><span class="text-[10px] uppercase tracking-widest text-brass-light font-semibold">Open Book</span><h3 class="font-serif text-3xl font-bold">${escapeHtml(activeBook.title)}</h3><p class="text-sm opacity-85 italic">by ${escapeHtml(activeBook.author || 'Unknown')}</p></div>
+                <div class="pt-8 flex justify-between items-center text-xs opacity-80"><span>Auto-saved</span><button onclick="deleteBook('${activeBook.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-rose-600">Remove</button></div>
+              </div>
+              <div class="p-6 space-y-3">
+                <h4 class="font-serif text-base font-bold text-forest dark:text-brass-light border-b border-linen pb-2">Important Lines &amp; Takeaways</h4>
+                <textarea rows="9" oninput="updateBookNotes('${activeBook.id}', this.value)" placeholder="Write favorite quotes and notes..." class="w-full p-4 rounded-2xl border border-linen dark:border-stone-700 bg-parchment/40 dark:bg-stone-900 text-sm leading-7 focus:outline-none focus:ring-2 focus:ring-brass">${escapeHtml(activeBook.notes || '')}</textarea>
+              </div>
+            </div>` : ''}
+        </div>`;
+    }
 
-        const ctx1 = document.getElementById('attendanceCanvas')?.getContext('2d');
-        if (ctx1) {
-          attendanceChart = new Chart(ctx1, {
-            type: 'line',
-            data: {
-              labels,
-              datasets: [{
-                label: 'Consistency %',
-                data: consistencySeries,
-                borderColor: '#10b981',
-                backgroundColor: 'rgba(16, 185, 129, 0.14)',
-                fill: true,
-                tension: 0.3,
-                pointRadius: 4,
-                pointHoverRadius: 6
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              scales: {
-                y: { min: 0, max: 100, ticks: { color: tickColor }, grid: { color: gridColor } },
-                x: { ticks: { color: tickColor }, grid: { display: false } }
-              },
-              plugins: {
-                legend: { display: false },
-                tooltip: {
-                  callbacks: {
-                    afterLabel: (ctx) => {
-                      const row = st.history[ctx.dataIndex];
-                      if (!row) return '';
-                      const lines = [`Session: ${row.status.toUpperCase()}`];
-                      if (row.status === 'absent' && row.absentReason) {
-                        lines.push(`Reason: ${row.absentReason}`);
-                      }
-                      return lines;
-                    }
-                  }
-                }
-              }
-            }
-          });
-        }
+    /* =========================================================================
+       10. TAB 4: YEARLY GOAL PLANS VAULT
+       ========================================================================= */
+    function handleVaultFileUpload(e) {
+      Array.from(e.target.files || []).forEach(file => {
+        if (file.size > 650 * 1024) { showToast(`${file.name} exceeds 650 KB limit.`, 'error'); return; }
+        const r = new FileReader();
+        r.onload = () => {
+          state.vaultFiles.unshift({ id: genId('vf'), name: file.name, type: file.type, dataUrl: r.result, uploadedAt: toISO(new Date()) });
+          saveState();
+          renderVaultView();
+          showToast(`Uploaded ${file.name}!`, 'success');
+        };
+        r.readAsDataURL(file);
+      });
+      e.target.value = '';
+    }
+    function deleteVaultFile(id) { state.vaultFiles = state.vaultFiles.filter(f => f.id !== id); saveState(); renderVaultView(); }
 
-        const ctx2 = document.getElementById('sparringCanvas')?.getContext('2d');
-        if (ctx2) {
-          sparringChart = new Chart(ctx2, {
-            type: 'line',
-            data: {
-              labels,
-              datasets: [{
-                label: 'Sparring Score',
-                data: sparringSeries,
-                borderColor: '#e11d48',
-                backgroundColor: 'rgba(225, 29, 72, 0.12)',
-                fill: true,
-                tension: 0.3,
-                spanGaps: true,
-                pointRadius: 4,
-                pointHoverRadius: 6
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              scales: {
-                y: { min: 0, max: 10, ticks: { stepSize: 2, color: tickColor }, grid: { color: gridColor } },
-                x: { ticks: { color: tickColor }, grid: { display: false } }
-              },
-              plugins: {
-                legend: { display: false },
-                tooltip: {
-                  callbacks: {
-                    afterLabel: (ctx) => {
-                      const row = st.history[ctx.dataIndex];
-                      if (!row) return '';
-                      const lines = [];
-                      if (row.tags.length) lines.push(`Focus: ${row.tags.join(', ')}`);
-                      if (row.note) lines.push(`Note: ${row.note}`);
-                      return lines;
-                    }
-                  }
-                }
-              }
-            }
-          });
-        }
-      } else {
-        const names = state.students.map(s => s.name);
-        const attVals = [];
-        const sparVals = [];
-        const rawSpar = [];
+    function renderVaultView() {
+      const files = state.vaultFiles || [];
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-6">
+          <div class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-5 classic-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div><span class="text-xs uppercase tracking-widest font-semibold text-brass">2027 Blueprints</span><h2 class="font-serif text-2xl sm:text-3xl font-bold text-forest dark:text-brass-light">Yearly Goal Plans Vault</h2></div>
+            <label class="px-4 py-2.5 rounded-xl bg-forest text-cream text-xs font-semibold cursor-pointer">+ Upload Photo / File<input type="file" multiple accept="image/*,.pdf,.txt,.doc,.docx" class="hidden" onchange="handleVaultFileUpload(event)" /></label>
+          </div>
+          ${files.length === 0 ? `<div class="bg-cream dark:bg-mahogany border border-dashed border-brass/50 rounded-3xl p-10 text-center space-y-2"><div class="text-4xl">🗂️</div><p class="text-sm font-semibold">No yearly plan files uploaded yet.</p><p class="text-xs text-sepia">Keep files under 650 KB each for cloud sync.</p></div>` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${files.map(f => `
+              <div class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-2xl overflow-hidden classic-card">
+                ${(f.type || '').startsWith('image/') ? `<img src="${f.dataUrl}" class="w-full h-44 object-cover" />` : `<div class="h-44 flex items-center justify-center bg-parchment/60 text-4xl">📄</div>`}
+                <div class="p-3 flex items-center justify-between gap-2 text-xs"><span class="font-semibold truncate">${escapeHtml(f.name)}</span><div class="flex gap-1"><a href="${f.dataUrl}" download="${escapeHtml(f.name)}" class="px-2 py-1 border border-linen rounded-lg">⬇</a><button onclick="deleteVaultFile('${f.id}')" class="px-2 py-1 text-burgundy">✕</button></div></div>
+              </div>`).join('')}</div>`}
+        </div>`;
+    }
 
-        state.students.forEach(s => {
-          const stats = computeStudentStats(s.id);
-          attVals.push(stats.attendancePct);
-          rawSpar.push(stats.avgSparring);
-          sparVals.push(stats.avgSparring !== null ? Math.round(stats.avgSparring * 10) : 0);
+    /* =========================================================================
+       11. PROFILE-LINKED VIEWS: GOALS HUB & CONCLUSION
+       ========================================================================= */
+    function renderGoalsView() {
+      const mKey = getMonthKey(selectedGoalMonth);
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-6">
+          <div class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-5 classic-card">
+            <span class="text-xs uppercase tracking-widest font-semibold text-brass">2027 Roadmap</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-forest dark:text-brass-light">Yearly Core Trees &amp; Goals</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <section class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-5 classic-card space-y-3">
+              <h3 class="font-serif text-lg font-bold text-forest dark:text-brass-light">🌳 Yearly Goals (Core Trees)</h3>
+              <form onsubmit="addHubGoal(event, 'yearly', 'year', 'yrGoalInput')" class="flex gap-2"><input id="yrGoalInput" type="text" placeholder="Add yearly goal..." class="flex-1 px-3 py-1.5 rounded-xl border border-linen bg-parchment/50 dark:bg-stone-900 text-xs" /><button type="submit" class="px-3 py-1.5 rounded-xl bg-forest text-cream text-xs font-semibold">+</button></form>
+              <div class="space-y-2">${(state.yearlyGoals || []).map(g => `<div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-parchment/40 dark:bg-stone-900 border border-linen/60"><input type="checkbox" class="planner-checkbox" ${g.done ? 'checked' : ''} onchange="toggleHubGoal('yearly', 'year', '${g.id}', this.checked)" /><span class="text-xs font-semibold flex-1 ${g.done ? 'line-through text-sepia' : ''}">${escapeHtml(g.text)}</span></div>`).join('')}</div>
+            </section>
+            <section class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-5 classic-card space-y-3">
+              <div class="flex items-center justify-between"><h3 class="font-serif text-lg font-bold text-forest dark:text-brass-light">📆 ${MONTH_NAMES[selectedGoalMonth]} Goals</h3><select onchange="selectedGoalMonth=Number(this.value); renderGoalsView();" class="px-2 py-1 rounded-lg border border-linen text-xs">${MONTH_NAMES.map((m, i) => `<option value="${i}" ${i === selectedGoalMonth ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
+              <form onsubmit="addHubGoal(event, 'monthly', '${mKey}', 'hubMoGoalInput')" class="flex gap-2"><input id="hubMoGoalInput" type="text" placeholder="Add monthly goal..." class="flex-1 px-3 py-1.5 rounded-xl border border-linen bg-parchment/50 dark:bg-stone-900 text-xs" /><button type="submit" class="px-3 py-1.5 rounded-xl bg-forest text-cream text-xs font-semibold">+</button></form>
+              <div class="space-y-2">${(state.monthlyGoals[mKey] || []).map(g => `<div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-parchment/40 dark:bg-stone-900 border border-linen/60"><input type="checkbox" class="planner-checkbox" ${g.done ? 'checked' : ''} onchange="toggleHubGoal('monthly', '${mKey}', '${g.id}', this.checked)" /><span class="text-xs flex-1 ${g.done ? 'line-through text-sepia' : ''}">${escapeHtml(g.text)}</span></div>`).join('')}</div>
+            </section>
+          </div>
+        </div>`;
+    }
+
+    function renderConclusionView() {
+      const mIdx = selectedConclusionMonth;
+      const daysInMonth = new Date(PLANNER_YEAR, mIdx + 1, 0).getDate();
+      const labels = [];
+      const pcts = [];
+      let totalDone = 0, totalPossible = 0;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${PLANNER_YEAR}-${pad2(mIdx + 1)}-${pad2(d)}`;
+        const hDone = (state.habits || []).filter(h => state.habitLogs[iso]?.[h.id]).length;
+        const hTotal = (state.habits || []).length;
+        const p = hTotal > 0 ? Math.round((hDone / hTotal) * 100) : 0;
+        labels.push(String(d));
+        pcts.push(p);
+        totalDone += hDone;
+        totalPossible += hTotal;
+      }
+      const avg = totalPossible > 0 ? Math.round((totalDone / totalPossible) * 100) : 0;
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-6">
+          <div class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-5 classic-card flex items-center justify-between gap-4">
+            <div><span class="text-xs uppercase tracking-widest font-semibold text-brass">Monthly Reflection</span><h2 class="font-serif text-2xl sm:text-3xl font-bold text-forest dark:text-brass-light">${MONTH_NAMES[mIdx]} Conclusion</h2></div>
+            <select onchange="selectedConclusionMonth=Number(this.value); renderConclusionView();" class="px-3 py-2 rounded-xl border border-linen bg-parchment/50 dark:bg-stone-900 text-xs font-semibold">${MONTH_NAMES.map((m, i) => `<option value="${i}" ${i === mIdx ? 'selected' : ''}>${m}</option>`).join('')}</select>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-cream dark:bg-mahogany border border-linen rounded-2xl p-5"><p class="text-xs text-sepia">Monthly Consistency</p><p class="text-3xl font-serif font-bold text-forest dark:text-brass-light mt-1">${avg}%</p></div>
+            <div class="bg-cream dark:bg-mahogany border border-linen rounded-2xl p-5"><p class="text-xs text-sepia">Total Habit Ticks</p><p class="text-3xl font-serif font-bold text-brass mt-1">${totalDone}</p></div>
+          </div>
+          <div class="bg-cream dark:bg-mahogany border border-linen rounded-3xl p-5 classic-card">
+            <h3 class="font-serif text-lg font-bold text-forest dark:text-brass-light mb-3">Daily Habit Consistency (%)</h3>
+            <div class="h-64 relative"><canvas id="consistencyCanvas"></canvas></div>
+          </div>
+        </div>`;
+
+      const ctx = document.getElementById('consistencyCanvas')?.getContext('2d');
+      if (ctx && typeof Chart !== 'undefined') {
+        consistencyChartInstance = new Chart(ctx, {
+          type: 'line',
+          data: { labels, datasets: [{ label: 'Consistency %', data: pcts, borderColor: '#1f3a2e', backgroundColor: 'rgba(31,58,46,0.12)', fill: true, tension: 0.3 }] },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } }, plugins: { legend: { display: false } } }
         });
-
-        const ctx3 = document.getElementById('comparisonCanvas')?.getContext('2d');
-        if (ctx3) {
-          comparisonChart = new Chart(ctx3, {
-            type: 'bar',
-            data: {
-              labels: names,
-              datasets: [
-                { label: 'Attendance %', data: attVals, backgroundColor: '#10b981', borderRadius: 6 },
-                { label: 'Avg Sparring (×10)', data: sparVals, backgroundColor: '#e11d48', borderRadius: 6 }
-              ]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              scales: {
-                y: { min: 0, max: 100, ticks: { color: tickColor }, grid: { color: gridColor } },
-                x: { ticks: { color: tickColor }, grid: { display: false } }
-              },
-              plugins: {
-                legend: { labels: { color: tickColor } },
-                tooltip: {
-                  callbacks: {
-                    label: (ctx) => {
-                      if (ctx.datasetIndex === 0) return `Attendance: ${ctx.parsed.y}%`;
-                      const actual = rawSpar[ctx.dataIndex];
-                      return `Avg Sparring: ${actual !== null ? `${actual}/10` : 'No scores'}`;
-                    }
-                  }
-                }
-              }
-            }
-          });
-        }
       }
     }
 
     /* =========================================================================
-       11. DEMO DATA, BACKUP/RESTORE, RESET & MOBILE TOOLS
+       12. UTILITIES: DARK MODE, DEMO DATA, BACKUP, RESET & INSTALL
        ========================================================================= */
+    function toggleDarkMode() {
+      const dark = !document.documentElement.classList.contains('dark');
+      document.documentElement.classList.toggle('dark', dark);
+      localStorage.setItem(DARK_KEY, dark ? '1' : '0');
+    }
+
     function loadDemoData() {
-      const demoStudents = [
-        { id: 'stu_1', name: 'Aarav Verma', dob: '2007-04-15', weightClass: '70 kg', phone: '+91 98100 11223', joinedAt: '2026-09-01' },
-        { id: 'stu_2', name: 'Riya Deshmukh', dob: '2009-08-22', weightClass: '58 kg', phone: '+91 98220 33445', joinedAt: '2026-10-12' },
-        { id: 'stu_3', name: 'Kabir Nair', dob: '2004-11-03', weightClass: '77 kg', phone: '+91 98330 55667', joinedAt: '2026-06-15' },
-        { id: 'stu_4', name: 'Meera Joshi', dob: '2011-02-19', weightClass: '54 kg', phone: '+91 98440 77889', joinedAt: '2026-11-20' }
-      ];
-
-      const demoRecords = {};
-      const today = new Date();
-      const notesPool = [
-        'Sharp jab and clean distance control.',
-        'Good guard discipline under pressure.',
-        'Strong cardio through all sparring rounds.',
-        'Dropped hands slightly in round 3 — remind to reset.',
-        'Excellent footwork and counter timing!'
-      ];
-
-      for (let i = 11; i >= 0; i--) {
-        const d = new Date(today);
-        d.setDate(today.getDate() - i * 2);
-        const iso = toISO(d);
-        demoRecords[iso] = {};
-
-        demoStudents.forEach((s, idx) => {
-          const absent = (i + idx) % 5 === 0 && idx !== 2;
-          const late = !absent && (i + idx) % 7 === 0;
-          const status = absent ? 'absent' : late ? 'late' : 'present';
-          const base = idx === 2 ? 7 : idx === 0 ? 6 : idx === 1 ? 5 : 4;
-          const progress = Math.floor((11 - i) / 4);
-          const score = absent ? null : Math.min(10, Math.max(1, base + progress + ((i + idx) % 2)));
-
-          demoRecords[iso][s.id] = {
-            status,
-            sparring: score,
-            tags: absent ? [] : [SPARRING_TAGS[(i + idx) % SPARRING_TAGS.length]],
-            note: absent ? '' : notesPool[(i + idx) % notesPool.length],
-            absentReason: absent ? ABSENT_REASONS[(i + idx) % ABSENT_REASONS.length] : ''
-          };
-        });
-      }
-
-      state.students = demoStudents;
-      state.records = demoRecords;
-      selectedStudentId = demoStudents[0].id;
-      selectedDate = toISO(today);
+      const today = getActiveTodayISO();
+      state.habitLogs[today] = { h1: true, h2: true };
+      state.monthlyGoals[getMonthKey(0)] = [{ id: 'mg1', text: 'Complete 2 Books', done: true }, { id: 'mg2', text: 'Finish DSA Module', done: false }];
       saveState();
       renderCurrentTab();
-      showToast('Demo academy loaded!', 'success');
+      showToast('Demo data loaded!', 'success');
     }
 
     function exportBackupJSON() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `coachdesk-backup-${toISO(new Date())}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Backup JSON downloaded!', 'success');
+      const a = document.createElement('a'); a.href = url; a.download = `1-percent-better-${toISO(new Date())}.json`; a.click(); URL.revokeObjectURL(url);
+      showToast('Backup downloaded!', 'success');
     }
-
-    function triggerImportJSON() {
-      document.getElementById('importJsonInput')?.click();
-    }
-
+    function triggerImportJSON() { document.getElementById('importJsonInput')?.click(); }
     function handleImportJSON(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          state = mergeLoadedState(parsed, state.coach?.email, state.coach?.name);
-          selectedStudentId = state.students[0]?.id || null;
-          saveState();
-          renderCurrentTab();
-          showToast('Backup restored!', 'success');
-        } catch (_) {
-          showToast('Invalid JSON backup file.', 'error');
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
+      const file = e.target.files?.[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => { try { state = mergeState(JSON.parse(r.result), state.profile.email, state.profile.name); saveState(); renderCurrentTab(); showToast('Backup restored!', 'success'); } catch (_) { showToast('Invalid JSON.', 'error'); } };
+      r.readAsText(file); e.target.value = '';
     }
-
     function confirmResetAll() {
-      openModal(`
-        <div class="space-y-4">
-          <h2 class="text-lg font-bold text-rose-600 dark:text-rose-400">🗑 Reset All Academy Data?</h2>
-          <p class="text-sm text-slate-600 dark:text-slate-300">This will clear all students, attendance records, and sparring scores. (Your coach login will stay.)</p>
-          <div class="flex gap-2 justify-end pt-2">
-            <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancel</button>
-            <button onclick="executeResetAll()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Yes, Reset All</button>
-          </div>
-        </div>
-      `);
+      openModal(`<div class="space-y-4"><h2 class="font-serif text-lg font-bold text-burgundy">Reset All Data?</h2><p class="text-xs text-sepia">Clears habits, logs, books, and vault files.</p><div class="flex gap-2 justify-end"><button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-linen text-xs">Cancel</button><button onclick="const p=state.profile; state=createEmptyState(); state.profile=p; saveState(); closeModal(); renderCurrentTab();" class="px-4 py-2 rounded-xl bg-burgundy text-cream text-xs font-semibold">Reset</button></div></div>`);
     }
-
-    function executeResetAll() {
-      const preservedCoach = { ...state.coach };
-      state = createEmptyState();
-      state.coach = preservedCoach;
-      selectedStudentId = null;
-      saveState();
-      closeModal();
-      renderCurrentTab();
-      showToast('All academy data reset.', 'info');
-    }
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-    });
-
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; });
     async function triggerInstallApp() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        return;
-      }
-      openModal(`
-        <div class="space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
-            <h2 class="text-base font-bold">📲 Install CoachDesk as an App</h2>
-            <button onclick="closeModal()" class="text-slate-400">✕</button>
-          </div>
-          <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-2 list-disc pl-4 leading-relaxed">
-            <li><strong>Android (Chrome):</strong> Tap <strong>⋮</strong> → <strong>Add to Home screen</strong> / <strong>Install app</strong>.</li>
-            <li><strong>iPhone (Safari):</strong> Tap <strong>Share (⬆️)</strong> → <strong>Add to Home Screen</strong>.</li>
-            <li><strong>Laptop (Chrome / Edge):</strong> Click the <strong>Install icon</strong> in the address bar.</li>
-          </ul>
-          <button onclick="closeModal()" class="w-full py-2 rounded-xl bg-slate-900 dark:bg-rose-600 text-white text-xs font-semibold mt-2">Got it</button>
-        </div>
-      `);
-    }
-
-    function openMobileToolsModal() {
-      openModal(`
-        <div class="space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-            <h2 class="text-base font-bold">Coach Tools</h2>
-            <button onclick="closeModal()" class="text-slate-400 text-lg">✕</button>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="closeModal(); exportBackupJSON();" class="py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">⬇ Backup JSON</button>
-            <button onclick="closeModal(); triggerImportJSON();" class="py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">⬆ Restore JSON</button>
-            <button onclick="closeModal(); triggerInstallApp();" class="py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">📲 Install App</button>
-            <button onclick="closeModal(); loadDemoData();" class="py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-semibold">✨ Demo Data</button>
-          </div>
-          <button onclick="closeModal(); confirmResetAll();" class="w-full py-2.5 rounded-xl border border-rose-300 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 text-xs font-semibold">🗑 Reset All Data</button>
-        </div>
-      `);
+      if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; return; }
+      openModal(`<div class="space-y-3"><h2 class="font-serif text-lg font-bold">📲 Save 1% Better as an App</h2><p class="text-xs text-sepia leading-relaxed">In Chrome/Safari on your phone, tap <strong>Share / ⋮ → Add to Home Screen</strong>. On desktop, click the Install icon in the address bar.</p><button onclick="closeModal()" class="w-full py-2 rounded-xl bg-forest text-cream text-xs font-semibold">Got it</button></div>`);
     }
 
     /* =========================================================================
-       12. WINDOW BINDINGS & BOOTSTRAP
+       13. EXPOSE GLOBALS & BOOTSTRAP
        ========================================================================= */
     Object.assign(window, {
-      handleAuthSubmit, toggleAuthMode, signOutCoach,
-      openCoachProfileModal, saveCoachProfile,
-      switchTab, toggleDarkMode, closeModal,
-      changeRollCallDate, shiftRollCallDate, setRollCallFilterStatus, setRollCallSearch,
-      setAttendanceStatus, openAbsentReasonModal, selectQuickAbsentReason, saveAbsentReason,
-      setSparringScore, markAllPresent,
-      openSessionNoteModal, saveSessionNote,
-      openStudentModal, saveStudent, confirmDeleteStudent, deleteStudent, viewStudentGraphs,
-      setAnalyticsMode, setAnalyticsStudent,
-      loadDemoData, exportBackupJSON, triggerImportJSON, handleImportJSON,
-      confirmResetAll, executeResetAll, triggerInstallApp, openMobileToolsModal
+      handleAuthSubmit, toggleAuthMode, signOutUser, openProfileModal, openMobileMenu,
+      openAdminPanel, saveAdminSettings, switchTab, closeModal, toggleDarkMode,
+      shiftDay, jumpToDay, toggleHabitForDay, addDailyGoal, toggleDailyGoal,
+      addHubGoal, toggleHubGoal, confirmEndDay, setSelectedWeek, addHabit, deleteHabit,
+      openAddBookModal, saveNewBook, selectBook, updateBookNotes, deleteBook,
+      handleVaultFileUpload, deleteVaultFile,
+      loadDemoData, exportBackupJSON, triggerImportJSON, handleImportJSON, confirmResetAll, triggerInstallApp
     });
 
     async function bootstrap() {
-      applyDarkModeFromStorage();
-      const hasCloud = await initFirebase();
-      if (hasCloud && fbAuth && fbModules) {
+      document.documentElement.classList.toggle('dark', localStorage.getItem(DARK_KEY) === '1');
+      const hasFb = await initFirebase();
+      if (hasFb && fbAuth && fbModules) {
         fbModules.onAuthStateChanged(fbAuth, async (user) => {
-          if (user) {
-            await attachCloudSession(user);
-          } else {
-            showAuthScreen();
-          }
+          if (user) await attachCloudUser(user);
+          else showAuthScreen();
         });
       } else {
         try {
           const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-          if (saved && saved.email) {
-            const cached = loadLocalStateForEmail(saved.email);
-            state = mergeLoadedState(cached, saved.email, saved.name);
-            if (!selectedStudentId && state.students.length) selectedStudentId = state.students[0].id;
+          if (saved?.email) {
+            const cached = JSON.parse(localStorage.getItem(getLocalKey(saved.email)) || 'null');
+            state = mergeState(cached, saved.email, saved.name);
             hasLoadedInitialState = true;
             showAppShell();
             return;
@@ -1874,7 +1450,6 @@
         showAuthScreen();
       }
     }
-
     window.addEventListener('DOMContentLoaded', bootstrap);
   </script>
 </body>
