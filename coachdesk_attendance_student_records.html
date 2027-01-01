@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CoachDesk" />
+  <title>CoachDesk — Attendance &amp; Student Records</title>
+
+  <!-- Tailwind CSS for responsive utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Inter font for crisp UI legibility -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- SheetJS for two-sheet Excel (.xlsx) workbook export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- Firebase Compat SDKs (optional: activate by pasting your firebaseConfig below) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 56px;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 14px 16px;
+    }
+
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #1d4ed8);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .sync-badge {
+      font-size: 11px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .sync-badge.live {
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.35);
+      background: var(--success-bg);
+    }
+
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input, select, textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 12px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .student-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .student-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .student-name {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .student-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .status-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .status-pill {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .status-pill.present.active {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    .status-pill.absent.active {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .reason-input {
+      width: 100%;
+      font-size: 13px;
+      padding: 9px 11px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .field input {
+      width: 100%;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 12px;
+      font-size: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Custom in-app confirmation modal (replaces browser confirm()) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--primary);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo">C</div>
+        <div>
+          <h1>CoachDesk</h1>
+        </div>
+      </div>
+      <span id="syncStatus" class="sync-badge">Local Mode</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Primary Section Tabs -->
+    <nav class="tabs" aria-label="CoachDesk sections">
+      <button type="button" class="tab-btn active" data-tab="attendance">Attendance</button>
+      <button type="button" class="tab-btn" data-tab="students">Students</button>
+      <button type="button" class="tab-btn" data-tab="export">Export &amp; Data</button>
+    </nav>
+
+    <!-- TAB 1: DAILY ATTENDANCE -->
+    <section id="tab-attendance">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Daily Attendance</div>
+          <div class="controls-row">
+            <input type="date" id="attendanceDate" aria-label="Attendance Date" />
+            <button type="button" class="btn btn-secondary btn-sm" id="markAllPresentBtn">Mark All Present</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="statTotal">0</div>
+            <div class="stat-lbl">Students</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" style="color: var(--success)" id="statPresent">0</div>
+            <div class="stat-lbl">Present</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" style="color: var(--danger)" id="statAbsent">0</div>
+            <div class="stat-lbl">Absent</div>
+          </div>
+        </div>
+
+        <div id="attendanceList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: STUDENT RECORDS -->
+    <section id="tab-students" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Add Student</div>
+        </div>
+        <form id="addStudentForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="sName">Full Name *</label>
+              <input type="text" id="sName" placeholder="e.g. Aarav Kulkarni" required />
+            </div>
+            <div class="field">
+              <label for="sDob">Date of Birth *</label>
+              <input type="date" id="sDob" required />
+            </div>
+            <div class="field">
+              <label for="sBatch">Batch / Group (Optional)</label>
+              <input type="text" id="sBatch" placeholder="e.g. Evening Batch" />
+            </div>
+          </div>
+          <div class="mt-3">
+            <button type="submit" class="btn btn-primary">+ Save Student</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Student Directory</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Date of Birth</th>
+                <th>Batch</th>
+                <th class="text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EXPORT & SHARE -->
+    <section id="tab-export" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Excel Export (2 Sheets)</div>
+        </div>
+        <p class="text-sm text-slate-400 leading-relaxed mb-3.5">
+          Generates a <strong class="text-slate-200">two-sheet Excel file (.xlsx)</strong> containing:
+          <br />1. <strong class="text-slate-200">Attendance Log</strong> — Date, Student Name, DOB, Batch, Status, and Absence Reason.
+          <br />2. <strong class="text-slate-200">Student Summary</strong> — Total Present, Total Absent, Total Sessions, and Attendance %.
+        </p>
+        <div class="controls-row">
+          <button type="button" class="btn btn-primary" id="exportShareBtn">Share / Download Excel (.xlsx)</button>
+          <button type="button" class="btn btn-secondary" id="downloadOnlyBtn">Download Excel Only</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Recent Saved Logs Preview</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Student</th>
+                <th>Status</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody id="previewTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Custom Delete Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h2 id="confirmTitle" class="text-base font-bold text-slate-100 mb-2">Delete Student</h2>
+      <p id="confirmMessage" class="text-sm text-slate-400 mb-4">
+        Are you sure you want to remove this student from CoachDesk?
+      </p>
+      <div class="flex justify-end gap-2">
+        <button type="button" class="btn btn-secondary btn-sm" id="cancelDeleteBtn">Cancel</button>
+        <button type="button" class="btn btn-danger btn-sm" id="confirmDeleteBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // OPTIONAL FIREBASE CONFIG
+    // Paste your separate CoachDesk Firebase project keys below to enable cloud sync.
+    // If left empty, CoachDesk runs smoothly in Local Mode (localStorage).
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    let db = null;
+    const FIREBASE_DOC_PATH = "coachdesk/main";
+    const STORAGE_KEY = "coachdesk_v2_data";
+
+    let state = {
+      students: [],   // Array of { id, name, dob, batch }
+      attendance: {}  // Map of "YYYY-MM-DD" -> { [studentId]: { status, reason } }
+    };
+
+    let pendingDeleteId = null;
+
+    /**
+     * Displays a brief non-blocking status toast at the bottom of the screen.
+     */
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    /**
+     * Returns today's date in YYYY-MM-DD format adjusted for local timezone.
+     */
+    function todayISO() {
+      const d = new Date();
+      const tzOffset = d.getTimezoneOffset() * 60000;
+      return new Date(d - tzOffset).toISOString().split("T")[0];
+    }
+
+    /**
+     * Seeds realistic sample records on first visit when no local data exists,
+     * so the preview is immediately informative and interactive.
+     */
+    function seedInitialSampleData() {
+      const today = todayISO();
+      state.students = [
+        { id: "stu_demo_1", name: "Aarav Kulkarni", dob: "2014-05-12", batch: "Evening Batch" },
+        { id: "stu_demo_2", name: "Diya Deshmukh", dob: "2013-11-04", batch: "Evening Batch" },
+        { id: "stu_demo_3", name: "Rohan Joshi", dob: "2015-02-21", batch: "Morning Batch" }
+      ];
+      state.attendance = {
+        [today]: {
+          stu_demo_1: { status: "Present", reason: "" },
+          stu_demo_2: { status: "Absent", reason: "School exam" },
+          stu_demo_3: { status: "Present", reason: "" }
+        }
+      };
+    }
+
+    /**
+     * Loads saved data from localStorage, or seeds initial sample data if empty.
+     */
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.students = Array.isArray(parsed.students) ? parsed.students : [];
+          state.attendance = (parsed.attendance && typeof parsed.attendance === "object") ? parsed.attendance : {};
+        } else {
+          seedInitialSampleData();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+      } catch (err) {
+        console.error("Local load failed:", err);
+        seedInitialSampleData();
+      }
+    }
+
+    /**
+     * Persists current state to localStorage and, if configured, Firebase Firestore.
+     */
+    async function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error("Local save failed:", err);
+      }
+
+      if (db) {
+        try {
+          await db.doc(FIREBASE_DOC_PATH).set({
+            students: state.students,
+            attendance: state.attendance,
+            updatedAt: new Date().toISOString()
+          });
+        } catch (err) {
+          console.error("Firebase save failed:", err);
+          showToast("Cloud sync failed; saved locally.");
+        }
+      }
+    }
+
+    /**
+     * Initializes Firebase Firestore real-time sync if credentials are provided.
+     */
+    function initFirebaseIfConfigured() {
+      if (!firebaseConfig.apiKey || !firebaseConfig.projectId) return;
+      try {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+        const badge = document.getElementById("syncStatus");
+        badge.textContent = "Cloud Synced";
+        badge.classList.add("live");
+
+        db.doc(FIREBASE_DOC_PATH).onSnapshot(
+          (doc) => {
+            if (doc.exists) {
+              const data = doc.data();
+              if (Array.isArray(data.students)) state.students = data.students;
+              if (data.attendance) state.attendance = data.attendance;
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              renderAll();
+            }
+          },
+          (err) => {
+            console.error("Snapshot error:", err);
+            badge.textContent = "Sync Offline";
+            badge.classList.remove("live");
+          }
+        );
+      } catch (err) {
+        console.error("Firebase init failed:", err);
+      }
+    }
+
+    // ---- Tab Navigation ----
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["attendance", "students", "export"].forEach((id) => {
+          document.getElementById("tab-" + id).classList.toggle("hidden", id !== target);
+        });
+        if (target === "export") renderPreview();
+      });
+    });
+
+    // ---- Attendance View ----
+    const dateInput = document.getElementById("attendanceDate");
+    dateInput.value = todayISO();
+    dateInput.addEventListener("change", renderAttendance);
+
+    document.getElementById("markAllPresentBtn").addEventListener("click", async () => {
+      const date = dateInput.value;
+      if (!date || state.students.length === 0) return;
+      if (!state.attendance[date]) state.attendance[date] = {};
+      state.students.forEach((s) => {
+        state.attendance[date][s.id] = { status: "Present", reason: "" };
+      });
+      await saveData();
+      renderAttendance();
+      showToast("Marked all present for " + date);
+    });
+
+    /**
+     * Renders daily attendance cards, summary counts, and absence reason inputs.
+     */
+    function renderAttendance() {
+      const date = dateInput.value || todayISO();
+      const list = document.getElementById("attendanceList");
+      const dayLog = state.attendance[date] || {};
+
+      let presentCount = 0;
+      let absentCount = 0;
+
+      if (state.students.length === 0) {
+        list.innerHTML = `<div class="empty">No students yet. Add students in the <strong>Students</strong> tab to start logging attendance.</div>`;
+        document.getElementById("statTotal").textContent = "0";
+        document.getElementById("statPresent").textContent = "0";
+        document.getElementById("statAbsent").textContent = "0";
+        return;
+      }
+
+      list.innerHTML = state.students.map((s) => {
+        const entry = dayLog[s.id] || { status: "", reason: "" };
+        if (entry.status === "Present") presentCount++;
+        if (entry.status === "Absent") absentCount++;
+        const showReason = entry.status === "Absent";
+
+        return `
+          <div class="student-row" data-id="${s.id}">
+            <div class="student-row-top">
+              <div>
+                <div class="student-name">${escapeHtml(s.name)}</div>
+                <div class="student-meta">DOB: ${escapeHtml(s.dob)}${s.batch ? " • " + escapeHtml(s.batch) : ""}</div>
+              </div>
+              <div class="status-group">
+                <button type="button" class="status-pill present ${entry.status === "Present" ? "active" : ""}" onclick="setAttendance('${s.id}', 'Present')">Present</button>
+                <button type="button" class="status-pill absent ${entry.status === "Absent" ? "active" : ""}" onclick="setAttendance('${s.id}', 'Absent')">Absent</button>
+              </div>
+            </div>
+            ${showReason ? `
+              <input
+                type="text"
+                class="reason-input"
+                placeholder="Enter absence reason..."
+                value="${escapeHtml(entry.reason || "")}"
+                onchange="setReason('${s.id}', this.value)"
+              />
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("statTotal").textContent = state.students.length;
+      document.getElementById("statPresent").textContent = presentCount;
+      document.getElementById("statAbsent").textContent = absentCount;
+    }
+
+    window.setAttendance = async function (studentId, status) {
+      const date = dateInput.value || todayISO();
+      if (!state.attendance[date]) state.attendance[date] = {};
+      const existing = state.attendance[date][studentId] || { status: "", reason: "" };
+      state.attendance[date][studentId] = {
+        status,
+        reason: status === "Absent" ? existing.reason : ""
+      };
+      await saveData();
+      renderAttendance();
+    };
+
+    window.setReason = async function (studentId, reason) {
+      const date = dateInput.value || todayISO();
+      if (!state.attendance[date]) state.attendance[date] = {};
+      state.attendance[date][studentId] = { status: "Absent", reason: reason.trim() };
+      await saveData();
+    };
+
+    // ---- Students View ----
+    document.getElementById("addStudentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("sName").value.trim();
+      const dob = document.getElementById("sDob").value;
+      const batch = document.getElementById("sBatch").value.trim();
+      if (!name || !dob) return;
+
+      state.students.push({
+        id: "stu_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        name,
+        dob,
+        batch
+      });
+      e.target.reset();
+      await saveData();
+      renderAll();
+      showToast("Student added");
+    });
+
+    window.deleteStudent = function (id) {
+      pendingDeleteId = id;
+      const student = state.students.find((s) => s.id === id);
+      document.getElementById("confirmMessage").textContent =
+        `Are you sure you want to remove ${student ? student.name : "this student"} from CoachDesk?`;
+      document.getElementById("confirmModal").classList.remove("hidden");
+    };
+
+    document.getElementById("cancelDeleteBtn").addEventListener("click", () => {
+      pendingDeleteId = null;
+      document.getElementById("confirmModal").classList.add("hidden");
+    });
+
+    document.getElementById("confirmDeleteBtn").addEventListener("click", async () => {
+      if (!pendingDeleteId) return;
+      state.students = state.students.filter((s) => s.id !== pendingDeleteId);
+      pendingDeleteId = null;
+      document.getElementById("confirmModal").classList.add("hidden");
+      await saveData();
+      renderAll();
+      showToast("Student removed");
+    });
+
+    /**
+     * Renders the student directory table.
+     */
+    function renderStudents() {
+      const tbody = document.getElementById("studentsTableBody");
+      if (state.students.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="empty">No students added yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.students.map((s) => `
+        <tr>
+          <td><strong>${escapeHtml(s.name)}</strong></td>
+          <td>${escapeHtml(s.dob)}</td>
+          <td>${escapeHtml(s.batch || "-")}</td>
+          <td class="text-right">
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    // ---- Preview & Two-Sheet Excel Export ----
+    function buildAttendanceRows() {
+      const studentMap = Object.fromEntries(state.students.map((s) => [s.id, s]));
+      const rows = [];
+      const dates = Object.keys(state.attendance).sort().reverse();
+      dates.forEach((date) => {
+        const day = state.attendance[date] || {};
+        Object.keys(day).forEach((sid) => {
+          const st = studentMap[sid];
+          if (!st) return;
+          const entry = day[sid];
+          rows.push({
+            Date: date,
+            "Student Name": st.name,
+            "Date of Birth": st.dob,
+            Batch: st.batch || "",
+            Status: entry.status || "",
+            "Absence Reason": entry.reason || ""
+          });
+        });
+      });
+      return rows;
+    }
+
+    function buildSummaryRows() {
+      const dates = Object.keys(state.attendance);
+      return state.students.map((s) => {
+        let present = 0;
+        let absent = 0;
+        dates.forEach((d) => {
+          const entry = (state.attendance[d] || {})[s.id];
+          if (!entry) return;
+          if (entry.status === "Present") present++;
+          if (entry.status === "Absent") absent++;
+        });
+        const total = present + absent;
+        const pct = total > 0 ? Math.round((present / total) * 100) + "%" : "0%";
+        return {
+          "Student Name": s.name,
+          "Date of Birth": s.dob,
+          Batch: s.batch || "",
+          "Total Present": present,
+          "Total Absent": absent,
+          "Total Sessions": total,
+          "Attendance %": pct
+        };
+      });
+    }
+
+    function renderPreview() {
+      const tbody = document.getElementById("previewTableBody");
+      const rows = buildAttendanceRows().slice(0, 25);
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="empty">No attendance logs recorded yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map((r) => `
+        <tr>
+          <td>${escapeHtml(r.Date)}</td>
+          <td>${escapeHtml(r["Student Name"])}</td>
+          <td style="color:${r.Status === "Present" ? "var(--success)" : "var(--danger)"}; font-weight:600;">${escapeHtml(r.Status)}</td>
+          <td>${escapeHtml(r["Absence Reason"] || "-")}</td>
+        </tr>
+      `).join("");
+    }
+
+    function generateWorkbookBlob() {
+      const wb = XLSX.utils.book_new();
+      const logRows = buildAttendanceRows();
+      const sumRows = buildSummaryRows();
+
+      const wsLog = XLSX.utils.json_to_sheet(logRows.length ? logRows : [{ Info: "No attendance logs yet" }]);
+      const wsSum = XLSX.utils.json_to_sheet(sumRows.length ? sumRows : [{ Info: "No students yet" }]);
+
+      XLSX.utils.book_append_sheet(wb, wsLog, "Attendance Log");
+      XLSX.utils.book_append_sheet(wb, wsSum, "Student Summary");
+
+      const wbout = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+      return new Blob([wbout], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("downloadOnlyBtn").addEventListener("click", () => {
+      if (typeof XLSX === "undefined") {
+        showToast("Excel library failed to load.");
+        return;
+      }
+      const filename = `CoachDesk_Attendance_${todayISO()}.xlsx`;
+      downloadBlob(generateWorkbookBlob(), filename);
+      showToast("Downloaded " + filename);
+    });
+
+    document.getElementById("exportShareBtn").addEventListener("click", async () => {
+      if (typeof XLSX === "undefined") {
+        showToast("Excel library failed to load.");
+        return;
+      }
+      const filename = `CoachDesk_Attendance_${todayISO()}.xlsx`;
+      const blob = generateWorkbookBlob();
+      const file = new File([blob], filename, { type: blob.type });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: "CoachDesk Attendance Export",
+            text: "Attendance Log & Student Summary Excel file",
+            files: [file]
+          });
+          showToast("Shared successfully");
+        } catch (err) {
+          if (err.name !== "AbortError") {
+            downloadBlob(blob, filename);
+            showToast("Downloaded instead");
+          }
+        }
+      } else {
+        downloadBlob(blob, filename);
+        showToast("Downloaded " + filename);
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function renderAll() {
+      renderAttendance();
+      renderStudents();
+      renderPreview();
+    }
+
+    // Boot application
+    loadLocal();
+    renderAll();
+    initFirebaseIfConfigured();
+  </script>
+</body>
+</html>
