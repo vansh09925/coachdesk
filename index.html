@@ -217,9 +217,6 @@
           <button onclick="switchTab('books')" data-nav="books" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition">
             <span>📚</span> <span>Bookshelf</span>
           </button>
-          <button onclick="switchTab('vault')" data-nav="vault" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition">
-            <span>🗂️</span> <span>Yearly Vault</span>
-          </button>
         </nav>
 
         <!-- Sync Status -->
@@ -263,7 +260,7 @@
     </main>
 
     <!-- MOBILE BOTTOM NAVIGATION -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-cream/95 dark:bg-mahogany/95 backdrop-blur border-t border-linen dark:border-stone-800 grid grid-cols-4 px-2 py-1.5">
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-cream/95 dark:bg-mahogany/95 backdrop-blur border-t border-linen dark:border-stone-800 grid grid-cols-3 px-2 py-1.5">
       <button onclick="switchTab('day')" data-nav="day" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium">
         <span class="text-base">🌿</span><span>Today</span>
       </button>
@@ -272,9 +269,6 @@
       </button>
       <button onclick="switchTab('books')" data-nav="books" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium">
         <span class="text-base">📚</span><span>Books</span>
-      </button>
-      <button onclick="switchTab('vault')" data-nav="vault" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium">
-        <span class="text-base">🗂️</span><span>Vault</span>
       </button>
     </nav>
   </div>
@@ -346,6 +340,8 @@
       { key: 'cedar',   label: 'Himalayan Cedar', note: 'Discipline' },
       { key: 'cypress', label: 'Royal Cypress',   note: 'Poise' }
     ];
+
+    const MOOD_REASON_CHIPS = ['Great Focus', 'Good Sleep', 'Workout', 'Productive', 'Stress', 'Tired', 'Distracted', 'Social / Family'];
 
     /* =========================================================================
        2. APP STATE & DATE HELPERS
@@ -419,12 +415,14 @@
           { id: 'yr_reading', text: 'Reading & Writing', done: false }
         ],
         books: [
-          { id: 'b1', title: 'Atomic Habits', author: 'James Clear', color: '#1f3a2e', notes: 'You do not rise to the level of your goals. You fall to the level of your systems.' },
-          { id: 'b2', title: 'Deep Work', author: 'Cal Newport', color: '#1b2f4b', notes: 'Focus without distraction is a superpower in a noisy world.' }
+          { id: 'b1', title: 'Atomic Habits', author: 'James Clear', color: '#1f3a2e', totalPages: 320, currentPage: 168, finished: false, notes: 'You do not rise to the level of your goals. You fall to the level of your systems.' },
+          { id: 'b2', title: 'Deep Work', author: 'Cal Newport', color: '#1b2f4b', totalPages: 296, currentPage: 74, finished: false, notes: 'Focus without distraction is a superpower in a noisy world.' },
+          { id: 'b3', title: 'Meditations', author: 'Marcus Aurelius', color: '#7a2e2e', totalPages: 254, currentPage: 254, finished: true, notes: 'You have power over your mind—not outside events. Realize this, and you will find strength.' }
         ],
         vaultFiles: [],
         dailyNotes: {},
         moods: {},
+        moodReasons: {},
         endedDays: {},
         updatedAt: 0
       };
@@ -449,6 +447,7 @@
     let saveTimer = null;
     let deferredInstallPrompt = null;
     let consistencyChartInstance = null;
+    let moodChartInstance = null;
 
     function getLocalKey(email) {
       return `one_percent_better_data_${String(email || 'guest').trim().toLowerCase()}`;
@@ -473,6 +472,7 @@
         vaultFiles: Array.isArray(incoming?.vaultFiles) ? incoming.vaultFiles : [],
         dailyNotes: incoming?.dailyNotes || {},
         moods: incoming?.moods || {},
+        moodReasons: incoming?.moodReasons || {},
         endedDays: incoming?.endedDays || {},
         updatedAt: incoming?.updatedAt || Date.now()
       };
@@ -759,27 +759,44 @@
     function openMobileMenu() {
       const admin = isCurrentUserAdmin();
       openModal(`
-        <div class="space-y-3">
+        <div class="space-y-4">
           <div class="flex items-center justify-between border-b border-linen dark:border-stone-700 pb-3">
             <h2 class="font-serif text-lg font-bold text-forest dark:text-brass-light">Menu &amp; Tools</h2>
             <button onclick="closeModal()" class="text-sepia text-lg">✕</button>
           </div>
           ${admin ? `<button onclick="closeModal(); openAdminPanel();" class="w-full py-2.5 px-4 rounded-xl bg-brass/20 border border-brass/50 text-forest dark:text-brass-light text-xs font-semibold">🛡️ Admin Control Panel</button>` : ''}
-          <button onclick="closeModal(); switchTab('vault');" class="w-full py-2.5 px-4 rounded-xl bg-forest text-cream text-xs font-semibold">🗂️ Yearly Goal Plans (Photos &amp; Files)</button>
+          <button onclick="closeModal(); switchTab('vault');" class="w-full py-2.5 px-4 rounded-xl bg-forest text-cream text-xs font-semibold">🗂️ Yearly Vault (Photos &amp; Files)</button>
           <div class="grid grid-cols-2 gap-2">
             <button onclick="closeModal(); switchTab('goals');" class="py-2.5 rounded-xl border border-linen dark:border-stone-700 text-xs font-medium">🎯 Goals Hub</button>
             <button onclick="closeModal(); switchTab('conclusion');" class="py-2.5 rounded-xl border border-linen dark:border-stone-700 text-xs font-medium">📊 Conclusion</button>
-            <button onclick="closeModal(); exportBackupJSON();" class="py-2.5 rounded-xl border border-linen dark:border-stone-700 text-xs font-medium">⬇ Backup JSON</button>
-            <button onclick="closeModal(); triggerImportJSON();" class="py-2.5 rounded-xl border border-linen dark:border-stone-700 text-xs font-medium">⬆ Restore JSON</button>
-            <button onclick="closeModal(); toggleDarkMode();" class="py-2.5 rounded-xl border border-linen dark:border-stone-700 text-xs font-medium">🌓 Dark / Light</button>
-            <button onclick="closeModal(); triggerInstallApp();" class="py-2.5 rounded-xl border border-linen dark:border-stone-700 text-xs font-medium">📲 Save as App</button>
           </div>
-          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-linen dark:border-stone-700">
-            <button onclick="closeModal(); loadDemoData();" class="py-2.5 rounded-xl bg-parchment dark:bg-stone-800 border border-linen dark:border-stone-700 text-xs font-medium">✨ Load Demo</button>
-            <button onclick="closeModal(); confirmResetAll();" class="py-2.5 rounded-xl border border-burgundy/40 text-burgundy dark:text-rose-400 text-xs font-medium">🗑 Reset All</button>
+
+          <!-- Collapsible Settings Section (closed by default) -->
+          <div class="pt-3 border-t border-linen dark:border-stone-700">
+            <button type="button" onclick="toggleSettingsPanel()" class="w-full py-2.5 px-4 rounded-xl border border-linen dark:border-stone-700 hover:border-brass text-xs font-semibold flex items-center justify-between transition">
+              <span>⚙️ Settings</span>
+              <span id="settingsChevron" class="text-sepia">▾</span>
+            </button>
+            <div id="menuSettingsPanel" class="hidden pt-2.5 space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="closeModal(); exportBackupJSON();" class="py-2.5 rounded-xl border border-linen dark:border-stone-700 text-xs font-medium">⬇ Backup JSON</button>
+                <button onclick="closeModal(); triggerImportJSON();" class="py-2.5 rounded-xl border border-linen dark:border-stone-700 text-xs font-medium">⬆ Restore JSON</button>
+                <button onclick="closeModal(); triggerInstallApp();" class="py-2.5 rounded-xl border border-linen dark:border-stone-700 text-xs font-medium">📲 Save as App</button>
+                <button onclick="closeModal(); toggleDarkMode();" class="py-2.5 rounded-xl border border-linen dark:border-stone-700 text-xs font-medium">🌓 Dark / Light</button>
+              </div>
+              <button onclick="closeModal(); confirmResetAll();" class="w-full py-2.5 rounded-xl border border-burgundy/40 text-burgundy dark:text-rose-400 text-xs font-medium">🗑 Reset All</button>
+            </div>
           </div>
         </div>
       `);
+    }
+
+    function toggleSettingsPanel() {
+      const panel = document.getElementById('menuSettingsPanel');
+      const chev = document.getElementById('settingsChevron');
+      if (!panel) return;
+      const isHidden = panel.classList.toggle('hidden');
+      if (chev) chev.textContent = isHidden ? '▾' : '▴';
     }
 
     function openAdminPanel() {
@@ -858,6 +875,7 @@
 
     function renderCurrentTab() {
       if (consistencyChartInstance) { consistencyChartInstance.destroy(); consistencyChartInstance = null; }
+      if (moodChartInstance) { moodChartInstance.destroy(); moodChartInstance = null; }
       if (currentTab === 'day') renderDayView();
       else if (currentTab === 'week') renderWeekView();
       else if (currentTab === 'books') renderBooksView();
@@ -942,50 +960,150 @@
       const dailyPct = totalToday > 0 ? doneToday / totalToday : 0;
       const totalTicks = getTotalHabitTicks();
 
-      const skyPalettes = [['#dbeafe', '#fef3c7'], ['#e0e7ff', '#fce7f3'], ['#cffafe', '#ecfccb'], ['#fde68a', '#fed7aa'], ['#d1fae5', '#e0f2fe']];
-      const [skyTop, skyBot] = skyPalettes[dayNum % skyPalettes.length];
-      const hasLake = dayNum % 2 === 1;
-      const mountainShift = (dayNum * 17) % 60;
+      // Real-world local time of day
+      const now = new Date();
+      const hour = now.getHours();
+      const isNight = hour < 5 || hour >= 19;
+      const isDawn = hour >= 5 && hour < 8;
+      const isSunset = hour >= 17 && hour < 19;
+      const greetingWord = hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+      const greetingName = escapeHtml((state.profile?.name || 'Explorer').split(' ')[0]);
+
+      const skyStops = isNight
+        ? ['#0f1730', '#283566', '#606d9e']
+        : isDawn
+        ? ['#312e81', '#be185d', '#fdba74']
+        : isSunset
+        ? ['#3b0764', '#c2410c', '#fde68a']
+        : ['#1d4ed8', '#60a5fa', '#e0f2fe'];
+
+      const textMain = (isNight || isDawn || isSunset) ? '#f8fafc' : '#0f172a';
+      const textSub = (isNight || isDawn || isSunset) ? '#cbd5e1' : '#334155';
+
+      // Daily rotating landscape: Mountain -> Lake -> Pond -> Hills
+      const sceneTypes = [
+        { key: 'mountain', label: 'Mount Fuji Peak' },
+        { key: 'lake',     label: 'Serene Alpine Lake' },
+        { key: 'pond',     label: 'Lotus Sanctuary Pond' },
+        { key: 'hills',    label: 'Rolling Misty Hills' }
+      ];
+      const scene = sceneTypes[dayNum % sceneTypes.length];
+
       const baseGrowth = 0.78 + dailyPct * 0.42;
-      const leafDensity = 3 + Math.min(15, Math.floor(totalTicks / 2));
+      const leafDensity = 4 + Math.min(16, Math.floor(totalTicks / 2));
 
       const cdsGoal = (state.yearlyGoals || []).find(g => g.text.toLowerCase().includes('cds'));
       const codeGoal = (state.yearlyGoals || []).find(g => g.text.toLowerCase().includes('cod'));
       const readGoal = (state.yearlyGoals || []).find(g => g.text.toLowerCase().includes('read') || g.text.toLowerCase().includes('writ'));
 
+      const orbX = isNight ? 465 : Math.max(90, Math.min(520, 90 + ((hour - 5) / 14) * 430));
+      const orbY = isNight ? 48 : 54;
+      const stars = isNight ? Array.from({ length: 28 }, (_, i) => {
+        const sx = (i * 73 + dayNum * 19) % 590 + 5;
+        const sy = (i * 41 + dayNum * 7) % 92 + 8;
+        const sr = (i % 3 === 0) ? 1.4 : 0.9;
+        return `<circle cx="${sx}" cy="${sy}" r="${sr}" fill="#f8fafc" opacity="${(0.35 + (i % 5) * 0.14).toFixed(2)}"/>`;
+      }).join('') : '';
+
+      let landscapeSvg = '';
+      if (scene.key === 'mountain') {
+        landscapeSvg = `
+          <path d="M0 164 Q140 138 300 156 T600 150 L600 245 L0 245 Z" fill="${isNight ? '#2c3a67' : '#64748b'}" opacity="0.55"/>
+          <path d="M125 182 Q238 148 286 72 L314 72 Q362 148 475 182 Z" fill="${isNight ? '#3a4778' : '#475569'}"/>
+          <path d="M286 72 L314 72 Q331 102 352 122 L336 116 L324 126 L310 114 L297 128 L282 117 L268 124 L252 118 Q272 98 286 72 Z" fill="#f8fafc" opacity="0.95"/>`;
+      } else if (scene.key === 'lake') {
+        landscapeSvg = `
+          <path d="M0 152 Q160 120 310 148 T600 140 L600 245 L0 245 Z" fill="${isNight ? '#2c3a67' : '#475569'}" opacity="0.6"/>
+          <ellipse cx="300" cy="194" rx="235" ry="26" fill="${isNight ? '#1e3a8a' : '#38bdf8'}" opacity="0.72"/>
+          <ellipse cx="300" cy="190" rx="150" ry="8" fill="#e0f2fe" opacity="0.28"/>`;
+      } else if (scene.key === 'pond') {
+        landscapeSvg = `
+          <path d="M0 156 Q200 128 400 154 T600 148 L600 245 L0 245 Z" fill="${isNight ? '#1e3a34' : '#3f6212'}" opacity="0.65"/>
+          <ellipse cx="300" cy="202" rx="170" ry="22" fill="${isNight ? '#0f766e' : '#0ea5e9'}" opacity="0.8"/>
+          <circle cx="235" cy="202" r="7" fill="#16a34a" opacity="0.9"/><circle cx="235" cy="200" r="3" fill="#fbcfe8"/>
+          <circle cx="355" cy="206" r="6" fill="#15803d" opacity="0.9"/><circle cx="355" cy="204" r="2.5" fill="#f9a8d4"/>`;
+      } else {
+        landscapeSvg = `
+          <path d="M0 148 Q150 92 310 144 T600 122 L600 245 L0 245 Z" fill="${isNight ? '#1e3a2f' : '#15803d'}" opacity="0.75"/>
+          <path d="M0 166 Q180 116 360 164 T600 148 L600 245 L0 245 Z" fill="${isNight ? '#162d24' : '#16a34a'}" opacity="0.85"/>`;
+      }
+
       const yearTrees =
-        renderTreeSvg('banyan', 150, 178, baseGrowth + (cdsGoal?.done ? 0.18 : 0), leafDensity, 'Banyan Tree', 'CDS', Boolean(cdsGoal?.done)) +
-        renderTreeSvg('sequoia', 300, 170, baseGrowth + (codeGoal?.done ? 0.18 : 0), leafDensity, 'Giant Sequoia', 'Coding', Boolean(codeGoal?.done)) +
-        renderTreeSvg('cherry', 450, 178, baseGrowth + (readGoal?.done ? 0.18 : 0), leafDensity, 'Cherry Blossom', 'Reading & Writing', Boolean(readGoal?.done));
+        renderTreeSvg('banyan', 150, 198, baseGrowth + (cdsGoal?.done ? 0.16 : 0), leafDensity, 'Banyan Tree', 'CDS', Boolean(cdsGoal?.done)) +
+        renderTreeSvg('sequoia', 300, 196, baseGrowth + (codeGoal?.done ? 0.16 : 0), leafDensity, 'Giant Sequoia', 'Coding', Boolean(codeGoal?.done)) +
+        renderTreeSvg('cherry', 450, 198, baseGrowth + (readGoal?.done ? 0.16 : 0), leafDensity, 'Cherry Blossom', 'Reading', Boolean(readGoal?.done));
 
       const mGoals = state.monthlyGoals[getMonthKey(monthIdx)] || [];
-      const monthTrees = mGoals.slice(0, 4).map((g, i) => {
+      const monthTrees = mGoals.slice(0, 3).map((g, i) => {
         const sp = MONTH_TREE_SPECIES[(monthIdx + i) % MONTH_TREE_SPECIES.length];
-        return renderTreeSvg(sp.key, Math.min(540, 65 + i * 155), 212, g.done ? 0.85 : 0.65, g.done ? 10 : 4, sp.label, g.text.slice(0, 12), g.done);
+        return renderTreeSvg(sp.key, 65 + i * 235, 214, g.done ? 0.72 : 0.56, g.done ? 10 : 4, sp.label, g.text.slice(0, 10), g.done);
       }).join('');
 
       return `
-        <div class="rounded-3xl overflow-hidden border border-linen dark:border-stone-800 classic-card bg-cream dark:bg-mahogany">
-          <svg viewBox="0 0 600 235" class="w-full h-56 sm:h-64 block">
+        <div class="rounded-3xl overflow-hidden border border-slate-700/60 shadow-xl bg-[#111936]">
+          <svg viewBox="0 0 600 245" class="w-full h-56 sm:h-72 block">
             <defs>
-              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${skyTop}"/><stop offset="100%" stop-color="${skyBot}"/></linearGradient>
-              <linearGradient id="lakeGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.72"/><stop offset="100%" stop-color="#0284c7" stop-opacity="0.85"/></linearGradient>
+              <linearGradient id="liveSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${skyStops[0]}"/>
+                <stop offset="55%" stop-color="${skyStops[1]}"/>
+                <stop offset="100%" stop-color="${skyStops[2]}"/>
+              </linearGradient>
+              <radialGradient id="orbGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.95"/>
+                <stop offset="45%" stop-color="#fde68a" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+              </radialGradient>
             </defs>
-            <rect width="600" height="235" fill="url(#skyGrad)"/>
-            <circle cx="${100 + ((dayNum * 29) % 400)}" cy="46" r="22" fill="#fde047" opacity="0.88"/>
-            <polygon points="${-20 + mountainShift},165 ${110 + mountainShift},62 ${240 + mountainShift},165" fill="#94a3b8" opacity="0.48"/>
-            <polygon points="${180 + mountainShift / 2},165 ${320 + mountainShift / 2},54 ${460 + mountainShift / 2},165" fill="#64748b" opacity="0.42"/>
-            <polygon points="${380 - mountainShift / 2},165 ${510 - mountainShift / 2},72 ${630 - mountainShift / 2},165" fill="#94a3b8" opacity="0.46"/>
-            <path d="M0 175 Q150 138 300 168 T600 162 L600 235 L0 235 Z" fill="#86efac" opacity="0.58"/>
-            <path d="M0 188 Q200 168 400 192 T600 182 L600 235 L0 235 Z" fill="#4ade80" opacity="0.45"/>
-            ${hasLake ? `<ellipse cx="300" cy="214" rx="185" ry="20" fill="url(#lakeGrad)"/>` : `<ellipse cx="480" cy="212" rx="68" ry="15" fill="url(#lakeGrad)"/>`}
+
+            <rect width="600" height="245" fill="url(#liveSky)"/>
+            ${stars}
+
+            <circle cx="${orbX}" cy="${orbY}" r="34" fill="url(#orbGlow)"/>
+            <circle cx="${orbX}" cy="${orbY}" r="14" fill="${isNight ? '#fef9c3' : '#fde047'}" opacity="0.96"/>
+
+            <text x="24" y="38" font-family="'Playfair Display', Georgia, serif" font-size="20" font-weight="700" fill="${textMain}">${greetingWord}, ${greetingName}</text>
+            <text x="24" y="54" font-family="Inter, sans-serif" font-size="9.5" fill="${textSub}">${escapeHtml(formatPrettyDate(iso))} • ${scene.label} • ${doneToday} of ${totalToday} blooms open</text>
+
+            ${landscapeSvg}
+
+            <path d="M0 182 Q150 162 300 184 T600 176 L600 245 L0 245 Z" fill="${isNight ? '#1e2d3b' : '#2d5a3f'}"/>
+            <path d="M0 198 Q200 186 400 202 T600 194 L600 245 L0 245 Z" fill="${isNight ? '#16212e' : '#1f3a2e'}"/>
+
             ${yearTrees}${monthTrees}
           </svg>
-          <div class="px-5 py-3 bg-cream dark:bg-mahogany border-t border-linen dark:border-stone-800 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="font-semibold text-forest dark:text-brass-light">🌳 Banyan (CDS) • Giant Sequoia (Coding) • Cherry Blossom (Reading &amp; Writing)</span>
-            <span class="text-sepia dark:text-stone-400">Day ${dayNum} • ${hasLake ? 'Serene Lake' : 'Quiet Pond'} • <strong>${totalTicks}</strong> habit leaves</span>
+          <div class="px-5 py-3 bg-[#0f172a] border-t border-slate-700/60 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+            <span class="font-semibold text-amber-200">${scene.label} • Banyan (CDS) • Sequoia (Coding) • Cherry (Reading)</span>
+            <span>Day ${dayNum} • <strong class="text-white">${totalTicks}</strong> leaves grown</span>
           </div>
         </div>`;
+    }
+
+    function setMoodForDay(iso, val) {
+      if (!canEditDayRecords(iso)) return;
+      state.moods[iso] = Number(val);
+      saveState();
+      renderDayView();
+    }
+    function setMoodReason(iso, val) {
+      if (!canEditDayRecords(iso)) return;
+      if (!state.moodReasons) state.moodReasons = {};
+      state.moodReasons[iso] = val;
+      saveState();
+    }
+    function appendMoodReasonChip(iso, chip) {
+      if (!canEditDayRecords(iso)) return;
+      if (!state.moodReasons) state.moodReasons = {};
+      const cur = (state.moodReasons[iso] || '').trim();
+      const parts = cur ? cur.split(',').map(x => x.trim()).filter(Boolean) : [];
+      if (!parts.includes(chip)) parts.push(chip);
+      state.moodReasons[iso] = parts.join(', ');
+      saveState();
+      renderDayView();
+    }
+    function setDailyNote(iso, val) {
+      if (!canEditDayRecords(iso)) return;
+      state.dailyNotes[iso] = val;
+      saveState();
     }
 
     function renderDayView() {
@@ -995,19 +1113,23 @@
       const ended = isDayEnded(selectedDate);
       const lockReason = getDayLockReason(selectedDate);
       const dayHabits = state.habitLogs[selectedDate] || {};
-      const monthIdx = parseInt(selectedDate.slice(5, 7), 10) - 1;
-      const mKey = getMonthKey(monthIdx);
-      const wNum = getWeekNumberForDate(selectedDate);
-      const wKey = getWeekKey(wNum);
-
       const dGoals = state.dailyGoals[selectedDate] || [];
-      const wGoals = state.weeklyGoals[wKey] || [];
-      const mGoals = state.monthlyGoals[mKey] || [];
+      const currentMood = Number(state.moods?.[selectedDate]) || 0;
+      const currentMoodReason = state.moodReasons?.[selectedDate] || '';
+      const currentNote = state.dailyNotes?.[selectedDate] || '';
 
       const habitsDoneCount = (state.habits || []).filter(h => dayHabits[h.id]).length;
       const totalItems = (state.habits || []).length + dGoals.length;
       const doneItems = habitsDoneCount + dGoals.filter(g => g.done).length;
       const pct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+
+      const moodLabels = [
+        { v: 1, emoji: '😞', label: 'Low' },
+        { v: 2, emoji: '😕', label: 'Off' },
+        { v: 3, emoji: '😐', label: 'Okay' },
+        { v: 4, emoji: '🙂', label: 'Good' },
+        { v: 5, emoji: '😄', label: 'Great' }
+      ];
 
       container.innerHTML = `
         <div class="space-y-6">
@@ -1032,45 +1154,68 @@
 
           ${!editable ? `<div class="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-brass/15 border border-brass/40 text-xs"><span>🔒</span><span>${escapeHtml(lockReason)}</span></div>` : ''}
 
-          <!-- ONLY HABITS FIRST ON MAIN PAGE -->
+          <!-- HABITS FIRST -->
           <section class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-5 classic-card space-y-4">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-3">
               <h3 class="font-serif text-xl font-bold text-forest dark:text-brass-light">Daily Habits (${habitsDoneCount}/${(state.habits || []).length})</h3>
-              <span class="text-xs font-semibold text-brass">${pct}% Today • ☕ Coffee Fact on tick</span>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-forest/10 dark:bg-brass/20 text-forest dark:text-brass-light">${pct}% complete</span>
             </div>
-            <div class="w-full h-2 rounded-full bg-linen dark:bg-stone-800 overflow-hidden">
+            <div class="w-full h-2 rounded-full bg-linen/70 dark:bg-stone-800 overflow-hidden">
               <div class="h-full bg-forest dark:bg-brass transition-all duration-300" style="width:${pct}%"></div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              ${(state.habits || []).map(h => {
-                const checked = Boolean(dayHabits[h.id]);
-                return `
-                  <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-linen dark:border-stone-800 bg-parchment/40 dark:bg-stone-900/60 ${editable ? 'cursor-pointer hover:border-brass' : 'opacity-75 cursor-not-allowed'} transition">
-                    <input type="checkbox" class="planner-checkbox" ${checked ? 'checked' : ''} ${!editable ? 'disabled' : ''} onchange="toggleHabitForDay('${selectedDate}', '${h.id}', this.checked)" />
-                    <span class="text-sm font-medium flex-1 ${checked ? 'line-through text-sepia dark:text-stone-500' : ''}">${escapeHtml(h.name)}</span>
-                  </label>`;
-              }).join('')}
+              ${(state.habits || []).length === 0
+                ? `<p class="text-xs text-sepia italic py-2 sm:col-span-2">No habits yet — add them in the Week &amp; Habits tab.</p>`
+                : (state.habits || []).map(h => {
+                    const checked = Boolean(dayHabits[h.id]);
+                    return `
+                      <label class="flex items-center gap-3 p-3 rounded-2xl border transition cursor-pointer ${checked ? 'bg-forest/10 dark:bg-brass/15 border-forest/30 dark:border-brass/40' : 'bg-parchment/40 dark:bg-stone-900/60 border-linen/60 dark:border-stone-800 hover:border-brass'}">
+                        <input type="checkbox" class="planner-checkbox" ${checked ? 'checked' : ''} ${!editable ? 'disabled' : ''} onchange="toggleHabitForDay('${selectedDate}', '${h.id}', this.checked)" />
+                        <span class="text-xs font-semibold flex-1 ${checked ? 'line-through text-sepia' : ''}">${escapeHtml(h.name)}</span>
+                        ${checked ? '<span class="text-[10px] font-bold text-brass">☕</span>' : ''}
+                      </label>`;
+                  }).join('')}
             </div>
           </section>
 
-          <!-- DAILY, WEEKLY & MONTHLY GOALS ON MAIN PAGE -->
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <section class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-5 classic-card space-y-3">
-              <div class="flex items-center justify-between"><h3 class="font-serif text-lg font-bold text-forest dark:text-brass-light">☀️ Daily Goals</h3><span class="text-[11px] text-sepia">${dGoals.filter(g => g.done).length}/${dGoals.length}</span></div>
-              ${!ended ? `<form onsubmit="addDailyGoal(event, '${selectedDate}')" class="flex gap-2"><input id="newDailyGoalInput" type="text" placeholder="Add daily task..." class="flex-1 px-3 py-1.5 rounded-xl border border-linen dark:border-stone-700 bg-parchment/50 dark:bg-stone-900 text-xs" /><button type="submit" class="px-3 py-1.5 rounded-xl bg-forest text-cream text-xs font-semibold">+</button></form>` : ''}
-              <div class="space-y-2">${dGoals.length === 0 ? `<p class="text-xs text-sepia italic py-2">No daily goals yet.</p>` : dGoals.map(g => `<div class="flex items-center gap-2.5 p-2 rounded-xl bg-parchment/40 dark:bg-stone-900/60 border border-linen/60 dark:border-stone-800"><input type="checkbox" class="planner-checkbox" ${g.done ? 'checked' : ''} ${!editable ? 'disabled' : ''} onchange="toggleDailyGoal('${selectedDate}', '${g.id}', this.checked)" /><span class="text-xs flex-1 ${g.done ? 'line-through text-sepia' : ''}">${escapeHtml(g.text)}</span></div>`).join('')}</div>
+          <!-- DAILY GOALS -->
+          <section class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-5 classic-card space-y-3">
+            <div class="flex items-center justify-between"><h3 class="font-serif text-lg font-bold text-forest dark:text-brass-light">☀️ Daily Goals</h3><span class="text-[11px] text-sepia">${dGoals.filter(g => g.done).length}/${dGoals.length}</span></div>
+            ${!ended ? `<form onsubmit="addDailyGoal(event, '${selectedDate}')" class="flex gap-2"><input id="newDailyGoalInput" type="text" placeholder="Add daily task..." class="flex-1 px-3 py-1.5 rounded-xl border border-linen dark:border-stone-700 bg-parchment/50 dark:bg-stone-900 text-xs" /><button type="submit" class="px-3 py-1.5 rounded-xl bg-forest text-cream text-xs font-semibold">+</button></form>` : ''}
+            <div class="space-y-2">${dGoals.length === 0 ? `<p class="text-xs text-sepia italic py-2">No daily goals yet.</p>` : dGoals.map(g => `<div class="flex items-center gap-2.5 p-2 rounded-xl bg-parchment/40 dark:bg-stone-900/60 border border-linen/60 dark:border-stone-800"><input type="checkbox" class="planner-checkbox" ${g.done ? 'checked' : ''} ${!editable ? 'disabled' : ''} onchange="toggleDailyGoal('${selectedDate}', '${g.id}', this.checked)" /><span class="text-xs flex-1 ${g.done ? 'line-through text-sepia' : ''}">${escapeHtml(g.text)}</span></div>`).join('')}</div>
+          </section>
+
+          <!-- SEPARATE MOOD TRACKER (with Reasons) & DAY SUMMARY -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Mood Tracker Card -->
+            <section class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-5 classic-card space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-serif text-lg font-bold text-forest dark:text-brass-light">😌 Mood Tracker</h3>
+                <button type="button" onclick="switchTab('conclusion')" class="text-[11px] font-semibold text-brass hover:underline">View Mood Graph →</button>
+              </div>
+              <div class="grid grid-cols-5 gap-2">
+                ${moodLabels.map(m => `
+                  <button type="button" ${!editable ? 'disabled' : ''} onclick="setMoodForDay('${selectedDate}', ${m.v})" class="flex flex-col items-center gap-1 py-2 rounded-xl border text-[11px] font-medium transition ${currentMood === m.v ? 'bg-forest text-cream border-forest shadow-sm' : 'border-linen dark:border-stone-700 bg-parchment/40 dark:bg-stone-900 hover:border-brass'} ${!editable ? 'opacity-60 cursor-not-allowed' : ''}">
+                    <span class="text-lg">${m.emoji}</span>
+                    <span>${m.label}</span>
+                  </button>`).join('')}
+              </div>
+              <div class="space-y-2">
+                <p class="text-[11px] font-semibold text-sepia">Why do you feel this way? (Tap or type)</p>
+                <div class="flex flex-wrap gap-1.5">
+                  ${MOOD_REASON_CHIPS.map(chip => `
+                    <button type="button" ${!editable ? 'disabled' : ''} onclick="appendMoodReasonChip('${selectedDate}', '${chip}')" class="px-2.5 py-1 rounded-full border border-linen dark:border-stone-700 bg-parchment/40 dark:bg-stone-900 text-[10px] font-medium hover:border-brass transition ${!editable ? 'opacity-60 cursor-not-allowed' : ''}">+ ${chip}</button>
+                  `).join('')}
+                </div>
+                <input type="text" ${!editable ? 'disabled' : ''} value="${escapeHtml(currentMoodReason)}" oninput="setMoodReason('${selectedDate}', this.value)" placeholder="e.g., Great morning workout, slept well, exam stress..." class="w-full px-3 py-2 rounded-xl border border-linen dark:border-stone-700 bg-parchment/40 dark:bg-stone-900 text-xs focus:outline-none focus:ring-2 focus:ring-brass" />
+              </div>
             </section>
 
+            <!-- Separate Day Summary Card -->
             <section class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-5 classic-card space-y-3">
-              <div class="flex items-center justify-between"><h3 class="font-serif text-lg font-bold text-forest dark:text-brass-light">📋 Week ${wNum} Goals</h3><span class="text-[11px] text-sepia">${wGoals.filter(g => g.done).length}/${wGoals.length}</span></div>
-              <form onsubmit="addHubGoal(event, 'weekly', '${wKey}', 'mainWeekGoalInput')" class="flex gap-2"><input id="mainWeekGoalInput" type="text" placeholder="Add weekly goal..." class="flex-1 px-3 py-1.5 rounded-xl border border-linen dark:border-stone-700 bg-parchment/50 dark:bg-stone-900 text-xs" /><button type="submit" class="px-3 py-1.5 rounded-xl bg-forest text-cream text-xs font-semibold">+</button></form>
-              <div class="space-y-2">${wGoals.length === 0 ? `<p class="text-xs text-sepia italic py-2">No weekly goals yet.</p>` : wGoals.map(g => `<div class="flex items-center gap-2.5 p-2 rounded-xl bg-parchment/40 dark:bg-stone-900/60 border border-linen/60 dark:border-stone-800"><input type="checkbox" class="planner-checkbox" ${g.done ? 'checked' : ''} onchange="toggleHubGoal('weekly', '${wKey}', '${g.id}', this.checked)" /><span class="text-xs flex-1 ${g.done ? 'line-through text-sepia' : ''}">${escapeHtml(g.text)}</span></div>`).join('')}</div>
-            </section>
-
-            <section class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-5 classic-card space-y-3">
-              <div class="flex items-center justify-between"><h3 class="font-serif text-lg font-bold text-forest dark:text-brass-light">📆 ${MONTH_NAMES[monthIdx]} Goals</h3><span class="text-[11px] text-sepia">${mGoals.filter(g => g.done).length}/${mGoals.length}</span></div>
-              <form onsubmit="addHubGoal(event, 'monthly', '${mKey}', 'mainMonthGoalInput')" class="flex gap-2"><input id="mainMonthGoalInput" type="text" placeholder="Add monthly goal..." class="flex-1 px-3 py-1.5 rounded-xl border border-linen dark:border-stone-700 bg-parchment/50 dark:bg-stone-900 text-xs" /><button type="submit" class="px-3 py-1.5 rounded-xl bg-forest text-cream text-xs font-semibold">+</button></form>
-              <div class="space-y-2">${mGoals.length === 0 ? `<p class="text-xs text-sepia italic py-2">No monthly goals yet.</p>` : mGoals.map(g => `<div class="flex items-center gap-2.5 p-2 rounded-xl bg-parchment/40 dark:bg-stone-900/60 border border-linen/60 dark:border-stone-800"><input type="checkbox" class="planner-checkbox" ${g.done ? 'checked' : ''} onchange="toggleHubGoal('monthly', '${mKey}', '${g.id}', this.checked)" /><span class="text-xs flex-1 ${g.done ? 'line-through text-sepia' : ''}">${escapeHtml(g.text)}</span></div>`).join('')}</div>
+              <h3 class="font-serif text-lg font-bold text-forest dark:text-brass-light">📝 Day Summary</h3>
+              <p class="text-[11px] text-sepia">Capture today’s wins, lessons, and thoughts.</p>
+              <textarea rows="5" ${!editable ? 'disabled' : ''} oninput="setDailyNote('${selectedDate}', this.value)" placeholder="How did today go? What wins or lessons stood out?" class="w-full p-3 rounded-xl border border-linen dark:border-stone-700 bg-parchment/40 dark:bg-stone-900 text-xs focus:outline-none focus:ring-2 focus:ring-brass leading-relaxed">${escapeHtml(currentNote)}</textarea>
             </section>
           </div>
         </div>`;
@@ -1148,6 +1293,8 @@
        ========================================================================= */
     function renderWeekView() {
       const dates = getWeekDates(selectedWeek);
+      const wKey = getWeekKey(selectedWeek);
+      const wGoals = state.weeklyGoals[wKey] || [];
       const container = document.getElementById('mainContent');
       container.innerHTML = `
         <div class="space-y-6">
@@ -1159,6 +1306,27 @@
               <button onclick="setSelectedWeek(${Math.min(52, selectedWeek + 1)})" class="px-3 py-1.5 rounded-xl border border-linen text-xs">Next →</button>
             </div>
           </div>
+
+          <!-- Bold Highlighted Week Goal Banner -->
+          <section class="rounded-3xl p-5 border-2 border-brass bg-brass/15 dark:bg-brass/20 shadow-md space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-serif text-lg sm:text-xl font-bold text-forest dark:text-brass-light tracking-tight">🎯 WEEK ${selectedWeek} GOALS</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-forest text-cream">${wGoals.filter(g => g.done).length}/${wGoals.length}</span>
+            </div>
+            <form onsubmit="addHubGoal(event, 'weekly', '${wKey}', 'weekBannerGoalInput')" class="flex gap-2">
+              <input id="weekBannerGoalInput" type="text" placeholder="Set a bold priority goal for Week ${selectedWeek}..." class="flex-1 px-3.5 py-2 rounded-xl border border-brass/50 bg-cream dark:bg-stone-900 text-xs font-semibold" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-forest text-cream text-xs font-bold">+ Add Goal</button>
+            </form>
+            <div class="space-y-2">
+              ${wGoals.length === 0
+                ? `<p class="text-xs font-semibold text-sepia italic">No weekly goal set yet — add your top focus above!</p>`
+                : wGoals.map(g => `
+                  <label class="flex items-center gap-3 p-3 rounded-2xl bg-cream dark:bg-stone-900/90 border border-brass/40 cursor-pointer">
+                    <input type="checkbox" class="planner-checkbox" ${g.done ? 'checked' : ''} onchange="toggleHubGoal('weekly', '${wKey}', '${g.id}', this.checked)" />
+                    <span class="text-sm font-extrabold tracking-tight flex-1 ${g.done ? 'line-through text-sepia' : 'text-forest dark:text-brass-light'}">${escapeHtml(g.text)}</span>
+                  </label>`).join('')}
+            </div>
+          </section>
 
           <div class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-5 classic-card space-y-4 overflow-x-auto">
             <form onsubmit="addHabit(event)" class="flex gap-2">
@@ -1204,13 +1372,16 @@
        9. TAB 3: BOOKSHELF & OPEN-BOOK JOURNAL
        ========================================================================= */
     function openAddBookModal() {
-      const colors = ['#1f3a2e', '#1b2f4b', '#5e1f27', '#2c3531', '#4a1d42', '#7a4b2a'];
+      const colors = ['#1f3a2e', '#1b2f4b', '#5e1f27', '#b45309', '#4a1d42', '#334155'];
       openModal(`
         <div class="space-y-4">
           <div class="flex items-center justify-between border-b border-linen pb-3"><h2 class="font-serif text-xl font-bold text-forest dark:text-brass-light">📚 Add a Book</h2><button onclick="closeModal()" class="text-sepia text-lg">✕</button></div>
           <form onsubmit="saveNewBook(event)" class="space-y-3 text-xs">
-            <div><label class="block font-semibold text-sepia mb-1">Book Title *</label><input id="newBookTitle" type="text" required placeholder="e.g., Meditations" class="w-full px-3.5 py-2 rounded-xl border border-linen bg-parchment/50 dark:bg-stone-900 text-sm" /></div>
-            <div><label class="block font-semibold text-sepia mb-1">Author</label><input id="newBookAuthor" type="text" placeholder="e.g., Marcus Aurelius" class="w-full px-3.5 py-2 rounded-xl border border-linen bg-parchment/50 dark:bg-stone-900 text-sm" /></div>
+            <div><label class="block font-semibold text-sepia mb-1">Book Title *</label><input id="newBookTitle" type="text" required placeholder="e.g., Tomorrow, and Tomorrow, and Tomorrow" class="w-full px-3.5 py-2 rounded-xl border border-linen bg-parchment/50 dark:bg-stone-900 text-sm" /></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block font-semibold text-sepia mb-1">Author</label><input id="newBookAuthor" type="text" placeholder="e.g., Marcus Aurelius" class="w-full px-3.5 py-2 rounded-xl border border-linen bg-parchment/50 dark:bg-stone-900 text-sm" /></div>
+              <div><label class="block font-semibold text-sepia mb-1">Total Pages</label><input id="newBookPages" type="number" min="1" value="300" class="w-full px-3.5 py-2 rounded-xl border border-linen bg-parchment/50 dark:bg-stone-900 text-sm" /></div>
+            </div>
             <div><label class="block font-semibold text-sepia mb-1">Spine Color</label><div class="flex gap-2">${colors.map((c, i) => `<label class="cursor-pointer"><input type="radio" name="bookColor" value="${c}" class="hidden peer" ${i === 0 ? 'checked' : ''} /><span class="block w-8 h-8 rounded-full border-2 border-transparent peer-checked:border-brass" style="background:${c}"></span></label>`).join('')}</div></div>
             <button type="submit" class="w-full py-2.5 rounded-xl bg-forest text-cream text-xs font-semibold">Place on Bookshelf</button>
           </form>
@@ -1220,9 +1391,10 @@
       e.preventDefault();
       const title = (document.getElementById('newBookTitle')?.value || '').trim();
       const author = (document.getElementById('newBookAuthor')?.value || '').trim();
+      const totalPages = Math.max(1, parseInt(document.getElementById('newBookPages')?.value, 10) || 300);
       const color = document.querySelector('input[name="bookColor"]:checked')?.value || '#1f3a2e';
       if (!title) return;
-      const b = { id: genId('book'), title, author, color, notes: '' };
+      const b = { id: genId('book'), title, author, color, totalPages, currentPage: 0, finished: false, notes: '' };
       state.books.push(b);
       selectedBookId = b.id;
       saveState();
@@ -1231,38 +1403,155 @@
     }
     function selectBook(id) { selectedBookId = id; renderBooksView(); }
     function updateBookNotes(id, val) { const b = state.books.find(x => x.id === id); if (b) { b.notes = val; saveState(); } }
+    function updateBookPage(id, val) {
+      const b = state.books.find(x => x.id === id);
+      if (!b) return;
+      const total = Math.max(1, Number(b.totalPages) || 300);
+      const next = Math.max(0, Math.min(total, Number(val) || 0));
+      b.currentPage = next;
+      b.finished = next >= total;
+      saveState();
+      renderBooksView();
+    }
+    function adjustBookPage(id, delta) {
+      const b = state.books.find(x => x.id === id);
+      if (!b) return;
+      updateBookPage(id, (Number(b.currentPage) || 0) + delta);
+    }
+    function toggleBookFinished(id) {
+      const b = state.books.find(x => x.id === id);
+      if (!b) return;
+      const total = Math.max(1, Number(b.totalPages) || 300);
+      b.finished = !b.finished;
+      if (b.finished) b.currentPage = total;
+      saveState();
+      renderBooksView();
+      showToast(b.finished ? `Finished "${b.title}"!` : 'Moved back to reading.', 'success');
+    }
     function deleteBook(id) { state.books = state.books.filter(x => x.id !== id); selectedBookId = state.books[0]?.id || null; saveState(); renderBooksView(); }
 
     function renderBooksView() {
       const books = state.books || [];
       if (!selectedBookId && books.length) selectedBookId = books[0].id;
       const activeBook = books.find(b => b.id === selectedBookId) || null;
+      const finishedCount = books.filter(b => b.finished || ((b.totalPages || 0) > 0 && (b.currentPage || 0) >= (b.totalPages || 0))).length;
+
+      const curPage = activeBook ? (Number(activeBook.currentPage) || 0) : 0;
+      const totPage = activeBook ? Math.max(1, Number(activeBook.totalPages) || 300) : 300;
+      const readPct = Math.min(100, Math.round((curPage / totPage) * 100));
+      const remaining = Math.max(0, totPage - curPage);
+      const estDays = Math.ceil(remaining / 20);
+      const estDate = new Date();
+      estDate.setDate(estDate.getDate() + estDays);
+      const estDateLabel = estDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+
       document.getElementById('mainContent').innerHTML = `
         <div class="space-y-6">
-          <div class="bg-cream dark:bg-mahogany border border-linen dark:border-stone-800 rounded-3xl p-5 classic-card flex items-center justify-between gap-4">
-            <div><span class="text-xs uppercase tracking-widest font-semibold text-brass">Personal Library</span><h2 class="font-serif text-2xl sm:text-3xl font-bold text-forest dark:text-brass-light">Bookshelf &amp; Marginalia</h2></div>
-            <button onclick="openAddBookModal()" class="px-4 py-2.5 rounded-xl bg-forest text-cream text-xs font-semibold">+ Add Book</button>
-          </div>
-          <div class="rounded-3xl border border-brass/40 bg-parchment/80 dark:bg-stone-900 p-6 classic-card space-y-2">
-            <div class="flex flex-wrap items-end gap-3 min-h-[150px] border-b-8 border-[#5c3d2e] pb-3 px-2">
-              ${books.length === 0 ? `<p class="text-xs text-sepia italic">Your bookshelf is empty.</p>` : books.map(b => `
-                <button onclick="selectBook('${b.id}')" class="w-16 h-36 rounded-t-lg text-cream p-2 shadow-md transition flex flex-col justify-between items-center text-center border-r-2 border-black/25 ${b.id === selectedBookId ? '-translate-y-3 ring-2 ring-brass' : 'hover:-translate-y-2'}" style="background:${b.color || '#1f3a2e'}">
-                  <span class="text-[9px] opacity-75 line-clamp-1">${escapeHtml(b.author || 'Note')}</span>
-                  <span class="font-serif text-[11px] font-bold leading-tight line-clamp-3">${escapeHtml(b.title)}</span>
-                  <span class="w-6 h-0.5 bg-brass/80 rounded-full"></span>
-                </button>`).join('')}
-            </div>
-            <p class="text-[11px] text-sepia">Click any book spine to open its pages and write important lines.</p>
-          </div>
-          ${activeBook ? `
-            <div class="grid grid-cols-1 md:grid-cols-2 rounded-3xl overflow-hidden border-2 border-brass/50 shadow-xl bg-cream dark:bg-mahogany">
-              <div class="p-8 flex flex-col justify-between text-cream" style="background: linear-gradient(135deg, ${activeBook.color || '#1f3a2e'} 0%, #141210 140%);">
-                <div class="space-y-3"><span class="text-[10px] uppercase tracking-widest text-brass-light font-semibold">Open Book</span><h3 class="font-serif text-3xl font-bold">${escapeHtml(activeBook.title)}</h3><p class="text-sm opacity-85 italic">by ${escapeHtml(activeBook.author || 'Unknown')}</p></div>
-                <div class="pt-8 flex justify-between items-center text-xs opacity-80"><span>Auto-saved</span><button onclick="deleteBook('${activeBook.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-rose-600">Remove</button></div>
+          <!-- Warm Wooden Bookshelf -->
+          <div class="rounded-3xl p-6 shadow-xl border border-[#8d6442]/40 text-amber-50 space-y-5" style="background: linear-gradient(180deg, #6e4e35 0%, #563b26 100%);">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold tracking-tight">Library <span class="font-sans text-xs font-medium text-amber-200/80 ml-2">${finishedCount} finished this year</span></h2>
               </div>
-              <div class="p-6 space-y-3">
-                <h4 class="font-serif text-base font-bold text-forest dark:text-brass-light border-b border-linen pb-2">Important Lines &amp; Takeaways</h4>
-                <textarea rows="9" oninput="updateBookNotes('${activeBook.id}', this.value)" placeholder="Write favorite quotes and notes..." class="w-full p-4 rounded-2xl border border-linen dark:border-stone-700 bg-parchment/40 dark:bg-stone-900 text-sm leading-7 focus:outline-none focus:ring-2 focus:ring-brass">${escapeHtml(activeBook.notes || '')}</textarea>
+              <button onclick="openAddBookModal()" class="px-4 py-2 rounded-full bg-amber-100/15 hover:bg-amber-100/25 border border-amber-200/30 text-amber-50 text-xs font-semibold transition">+ Add Book</button>
+            </div>
+
+            <!-- Shelf Row 1: Featured Reading Covers + Plant -->
+            <div class="flex flex-wrap items-end justify-between gap-4 border-b-[10px] border-[#3d291a] pb-2 px-2">
+              <div class="flex flex-wrap items-end gap-4">
+                ${books.length === 0 ? `<p class="text-xs text-amber-100/80 italic pb-4">Your bookshelf is empty. Add your first book!</p>` : books.map(b => {
+                  const isSel = b.id === selectedBookId;
+                  const bCur = Number(b.currentPage) || 0;
+                  const bTot = Math.max(1, Number(b.totalPages) || 300);
+                  return `
+                    <button onclick="selectBook('${b.id}')" class="group flex items-end gap-2.5 text-left transition ${isSel ? '-translate-y-2' : 'hover:-translate-y-1.5'}">
+                      <div class="w-16 h-28 rounded-t-md rounded-b-xs p-2 flex flex-col justify-between items-center text-center shadow-lg border-r-2 border-black/30 ${isSel ? 'ring-2 ring-amber-200' : ''}" style="background:${b.color || '#1f3a2e'}">
+                        <span class="text-[8px] text-white/75 line-clamp-1">${escapeHtml(b.author || '')}</span>
+                        <span class="font-serif text-[10px] font-bold leading-tight text-white line-clamp-3">${escapeHtml(b.title)}</span>
+                        <span class="text-[8px] text-amber-200/90 font-semibold">${bCur}/${bTot}</span>
+                      </div>
+                    </button>`;
+                }).join('')}
+              </div>
+
+              <!-- Cozy Shelf Decor: Plant, Framed Progress, Candle & Cat -->
+              <div class="hidden sm:flex items-end gap-4 pb-0.5 pr-2">
+                <div class="w-14 h-16 rounded-md bg-[#f5efe6] border-4 border-[#c9a87c] flex flex-col items-center justify-center text-[#3d291a] shadow-md">
+                  <span class="font-serif text-lg font-bold leading-none">${finishedCount}</span>
+                  <span class="text-[8px] text-stone-500 mt-0.5">finished</span>
+                </div>
+                <div class="flex flex-col items-center">
+                  <span class="text-xs -mb-1 animate-pulse">🕯️</span>
+                  <div class="w-3 h-7 bg-amber-100 rounded-xs shadow-inner"></div>
+                </div>
+                <span class="text-3xl leading-none" title="Library Companion">🪴</span>
+                <span class="text-2xl leading-none" title="Reading Cat">🐈‍⬛</span>
+              </div>
+            </div>
+            <p class="text-[11px] text-amber-200/75">Click any book on the shelf to open its pages below.</p>
+          </div>
+
+          <!-- Open Book Two-Page Spread -->
+          ${activeBook ? `
+            <div class="rounded-3xl overflow-hidden border-[6px] border-[#3b6998]/80 shadow-2xl bg-[#fbf8f1] text-[#241f1c] grid grid-cols-1 md:grid-cols-2">
+              <!-- Left Page: "What stayed with you?" -->
+              <div class="p-6 sm:p-8 flex flex-col justify-between gap-5 border-b md:border-b-0 md:border-r border-[#e5dccb]">
+                <div class="space-y-4">
+                  <div class="w-28 h-24 mx-auto rounded-lg border border-[#dfd5c3] bg-[#f4efe4] flex flex-col items-center justify-center text-center p-2">
+                    <span class="text-xl text-[#8d7b68]">📖</span>
+                    <span class="font-serif text-[11px] text-[#5c5045] mt-1">From your library</span>
+                    <span class="text-[10px] font-semibold text-[#8d7b68]">${readPct}% read</span>
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <h4 class="font-serif text-sm font-bold text-[#3c332c]">What stayed with you?</h4>
+                    <textarea
+                      rows="7"
+                      oninput="updateBookNotes('${activeBook.id}', this.value)"
+                      placeholder="A line, a thought, a person to lend it to..."
+                      class="w-full p-3 rounded-lg bg-transparent border border-[#e5dccb] focus:border-[#b08d57] focus:outline-none text-sm leading-8"
+                      style="background-image: repeating-linear-gradient(transparent, transparent 31px, #e5dccb 31px, #e5dccb 32px);"
+                    >${escapeHtml(activeBook.notes || '')}</textarea>
+                  </div>
+                </div>
+                <p class="text-[10px] text-[#8d7b68]">Notes auto-save to your library.</p>
+              </div>
+
+              <!-- Right Page: Reading Progress & Controls -->
+              <div class="p-6 sm:p-8 flex flex-col justify-between gap-6">
+                <div class="space-y-5">
+                  <div>
+                    <h3 class="font-serif text-2xl sm:text-3xl font-bold text-[#241f1c] leading-tight">${escapeHtml(activeBook.title)}</h3>
+                    <p class="text-sm text-[#6b5e53] mt-1">${escapeHtml(activeBook.author || 'Unknown Author')}</p>
+                  </div>
+
+                  <div class="flex items-baseline gap-2">
+                    <span class="font-serif text-5xl font-bold text-[#241f1c]">${curPage}</span>
+                    <span class="text-sm text-[#6b5e53]">of ${totPage} pages</span>
+                  </div>
+
+                  <div class="space-y-3">
+                    <input type="range" min="0" max="${totPage}" value="${curPage}" onchange="updateBookPage('${activeBook.id}', this.value)" class="w-full accent-[#b45309] cursor-pointer" />
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button type="button" onclick="adjustBookPage('${activeBook.id}', 5)" class="px-4 py-1.5 rounded-full bg-[#efe8da] hover:bg-[#e3d9c6] text-xs font-semibold text-[#3c332c] transition">+5</button>
+                      <button type="button" onclick="adjustBookPage('${activeBook.id}', 10)" class="px-4 py-1.5 rounded-full bg-[#efe8da] hover:bg-[#e3d9c6] text-xs font-semibold text-[#3c332c] transition">+10</button>
+                      <button type="button" onclick="adjustBookPage('${activeBook.id}', 25)" class="px-4 py-1.5 rounded-full bg-[#efe8da] hover:bg-[#e3d9c6] text-xs font-semibold text-[#3c332c] transition">+25</button>
+                    </div>
+                  </div>
+
+                  <p class="text-xs text-[#6b5e53] leading-relaxed">
+                    ${remaining === 0
+                      ? '<strong class="text-emerald-700">You finished this book!</strong>'
+                      : `${remaining} pages to go. At 20 a day, you finish <strong>${estDateLabel}</strong>.`}
+                  </p>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 pt-4 border-t border-[#e5dccb]">
+                  <button type="button" onclick="toggleBookFinished('${activeBook.id}')" class="px-5 py-2.5 rounded-full text-xs font-semibold transition ${activeBook.finished ? 'bg-emerald-700 text-white' : 'bg-[#3c2f26] text-[#fbf8f1] hover:opacity-90'}">
+                    ${activeBook.finished ? '✓ Finished' : 'Mark as finished'}
+                  </button>
+                  <button type="button" onclick="deleteBook('${activeBook.id}')" class="text-xs text-[#8d7b68] hover:text-rose-700 transition">🗑 Remove</button>
+                </div>
               </div>
             </div>` : ''}
         </div>`;
@@ -1335,7 +1624,9 @@
       const daysInMonth = new Date(PLANNER_YEAR, mIdx + 1, 0).getDate();
       const labels = [];
       const pcts = [];
-      let totalDone = 0, totalPossible = 0;
+      const moodVals = [];
+      const moodReasonsList = [];
+      let totalDone = 0, totalPossible = 0, moodSum = 0, moodCount = 0;
 
       for (let d = 1; d <= daysInMonth; d++) {
         const iso = `${PLANNER_YEAR}-${pad2(mIdx + 1)}-${pad2(d)}`;
@@ -1346,8 +1637,14 @@
         pcts.push(p);
         totalDone += hDone;
         totalPossible += hTotal;
+
+        const m = Number(state.moods?.[iso]) || null;
+        moodVals.push(m);
+        moodReasonsList.push(state.moodReasons?.[iso] || '');
+        if (m) { moodSum += m; moodCount++; }
       }
       const avg = totalPossible > 0 ? Math.round((totalDone / totalPossible) * 100) : 0;
+      const avgMood = moodCount > 0 ? (moodSum / moodCount).toFixed(1) : '—';
 
       document.getElementById('mainContent').innerHTML = `
         <div class="space-y-6">
@@ -1355,13 +1652,23 @@
             <div><span class="text-xs uppercase tracking-widest font-semibold text-brass">Monthly Reflection</span><h2 class="font-serif text-2xl sm:text-3xl font-bold text-forest dark:text-brass-light">${MONTH_NAMES[mIdx]} Conclusion</h2></div>
             <select onchange="selectedConclusionMonth=Number(this.value); renderConclusionView();" class="px-3 py-2 rounded-xl border border-linen bg-parchment/50 dark:bg-stone-900 text-xs font-semibold">${MONTH_NAMES.map((m, i) => `<option value="${i}" ${i === mIdx ? 'selected' : ''}>${m}</option>`).join('')}</select>
           </div>
-          <div class="grid grid-cols-2 gap-4">
-            <div class="bg-cream dark:bg-mahogany border border-linen rounded-2xl p-5"><p class="text-xs text-sepia">Monthly Consistency</p><p class="text-3xl font-serif font-bold text-forest dark:text-brass-light mt-1">${avg}%</p></div>
-            <div class="bg-cream dark:bg-mahogany border border-linen rounded-2xl p-5"><p class="text-xs text-sepia">Total Habit Ticks</p><p class="text-3xl font-serif font-bold text-brass mt-1">${totalDone}</p></div>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-cream dark:bg-mahogany border border-linen rounded-2xl p-4 sm:p-5"><p class="text-xs text-sepia">Consistency</p><p class="text-2xl sm:text-3xl font-serif font-bold text-forest dark:text-brass-light mt-1">${avg}%</p></div>
+            <div class="bg-cream dark:bg-mahogany border border-linen rounded-2xl p-4 sm:p-5"><p class="text-xs text-sepia">Habit Ticks</p><p class="text-2xl sm:text-3xl font-serif font-bold text-brass mt-1">${totalDone}</p></div>
+            <div class="bg-cream dark:bg-mahogany border border-linen rounded-2xl p-4 sm:p-5"><p class="text-xs text-sepia">Avg Mood</p><p class="text-2xl sm:text-3xl font-serif font-bold text-forest dark:text-brass-light mt-1">${avgMood}<span class="text-xs font-sans font-normal text-sepia">/5</span></p></div>
           </div>
-          <div class="bg-cream dark:bg-mahogany border border-linen rounded-3xl p-5 classic-card">
-            <h3 class="font-serif text-lg font-bold text-forest dark:text-brass-light mb-3">Daily Habit Consistency (%)</h3>
-            <div class="h-64 relative"><canvas id="consistencyCanvas"></canvas></div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-cream dark:bg-mahogany border border-linen rounded-3xl p-5 classic-card">
+              <h3 class="font-serif text-lg font-bold text-forest dark:text-brass-light mb-3">Daily Habit Consistency (%)</h3>
+              <div class="h-64 relative"><canvas id="consistencyCanvas"></canvas></div>
+            </div>
+            <div class="bg-cream dark:bg-mahogany border border-linen rounded-3xl p-5 classic-card">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-serif text-lg font-bold text-forest dark:text-brass-light">😌 Mood Tracker Graph (1–5)</h3>
+                <span class="text-[11px] text-sepia">Hover for reason</span>
+              </div>
+              <div class="h-64 relative"><canvas id="moodCanvas"></canvas></div>
+            </div>
           </div>
         </div>`;
 
@@ -1371,6 +1678,47 @@
           type: 'line',
           data: { labels, datasets: [{ label: 'Consistency %', data: pcts, borderColor: '#1f3a2e', backgroundColor: 'rgba(31,58,46,0.12)', fill: true, tension: 0.3 }] },
           options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } }, plugins: { legend: { display: false } } }
+        });
+      }
+
+      const mCtx = document.getElementById('moodCanvas')?.getContext('2d');
+      if (mCtx && typeof Chart !== 'undefined') {
+        const moodText = { 1: 'Low', 2: 'Off', 3: 'Okay', 4: 'Good', 5: 'Great' };
+        moodChartInstance = new Chart(mCtx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Mood',
+              data: moodVals,
+              borderColor: '#b08d57',
+              backgroundColor: 'rgba(176,141,87,0.16)',
+              fill: true,
+              tension: 0.3,
+              spanGaps: true,
+              pointRadius: 4,
+              pointHoverRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { min: 1, max: 5, ticks: { stepSize: 1 } }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (c) => `Mood: ${c.parsed.y}/5 (${moodText[c.parsed.y] || ''})`,
+                  afterLabel: (c) => {
+                    const reason = moodReasonsList[c.dataIndex];
+                    return reason ? `Reason: ${reason}` : 'No reason logged';
+                  }
+                }
+              }
+            }
+          }
         });
       }
     }
@@ -1419,13 +1767,14 @@
        13. EXPOSE GLOBALS & BOOTSTRAP
        ========================================================================= */
     Object.assign(window, {
-      handleAuthSubmit, toggleAuthMode, signOutUser, openProfileModal, openMobileMenu,
-      openAdminPanel, saveAdminSettings, switchTab, closeModal, toggleDarkMode,
+      handleAuthSubmit, toggleAuthMode, signOutUser, openProfileModal, openMobileMenu, toggleSettingsPanel,
+      openAdminPanel, saveAdminSettings, switchTab, closeModal, showToast, toggleDarkMode,
       shiftDay, jumpToDay, toggleHabitForDay, addDailyGoal, toggleDailyGoal,
+      setMoodForDay, setMoodReason, appendMoodReasonChip, setDailyNote,
       addHubGoal, toggleHubGoal, confirmEndDay, setSelectedWeek, addHabit, deleteHabit,
-      openAddBookModal, saveNewBook, selectBook, updateBookNotes, deleteBook,
+      openAddBookModal, saveNewBook, selectBook, updateBookNotes, updateBookPage, adjustBookPage, toggleBookFinished, deleteBook,
       handleVaultFileUpload, deleteVaultFile,
-      loadDemoData, exportBackupJSON, triggerImportJSON, handleImportJSON, confirmResetAll, triggerInstallApp
+      exportBackupJSON, triggerImportJSON, handleImportJSON, confirmResetAll, triggerInstallApp
     });
 
     async function bootstrap() {
