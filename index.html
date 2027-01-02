@@ -105,7 +105,11 @@
       border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
     }
     .card-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-    .card-title { font-size: 15px; font-weight: 700; }
+    .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .group-count {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+    }
 
     .controls-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     input, select, textarea {
@@ -176,14 +180,23 @@
 
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
     .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
-    .field input { width: 100%; }
+    .field input, .field select { width: 100%; }
+
+    .export-group-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 10px;
+    }
+    .export-group-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .export-group-title { font-size: 14px; font-weight: 700; }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
 
-    .empty { text-align: center; color: var(--muted); padding: 28px 12px; font-size: 14px; }
+    .empty { text-align: center; color: var(--muted); padding: 20px 12px; font-size: 13px; }
     .hidden { display: none !important; }
 
     #toast {
@@ -274,7 +287,7 @@
     </div>
   </section>
 
-  <!-- TAB 2: STUDENT RECORDS -->
+  <!-- TAB 2: STUDENT RECORDS (3 SEPARATED GROUPS) -->
   <section id="tab-students" class="hidden">
     <div class="card">
       <div class="card-header">
@@ -295,8 +308,12 @@
             <input type="text" id="sWeight" placeholder="e.g. -60 kg / Lightweight" />
           </div>
           <div class="field">
-            <label for="sAgeGroup">Age Group</label>
-            <input type="text" id="sAgeGroup" placeholder="e.g. U-17 / Senior" />
+            <label for="sAgeGroup">Age Group *</label>
+            <select id="sAgeGroup" required>
+              <option value="Sub. Jr.">Sub. Jr.</option>
+              <option value="Junior">Junior</option>
+              <option value="Youth">Youth</option>
+            </select>
           </div>
         </div>
         <div style="margin-top: 12px;">
@@ -305,41 +322,50 @@
       </form>
     </div>
 
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">Student Directory</div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>DOB</th>
-              <th>Weight Class</th>
-              <th>Age Group</th>
-              <th style="text-align:right;">Action</th>
-            </tr>
-          </thead>
-          <tbody id="studentsTableBody"></tbody>
-        </table>
-      </div>
-    </div>
+    <div id="groupedStudentsContainer"></div>
   </section>
 
   <!-- TAB 3: EXPORT & DATA -->
   <section id="tab-export" class="hidden">
     <div class="card">
       <div class="card-header">
-        <div class="card-title">Excel Export (2 Sheets)</div>
+        <div class="card-title">Excel Export (No Duplicate Names)</div>
       </div>
-      <p style="font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 14px;">
-        Generates a <strong>two-sheet Excel file (.xlsx)</strong> containing:
-        <br />1. <strong>Attendance Log</strong> — Date, Session (Morning/Evening), Name, DOB, Weight Class, Age Group, Status, and Absence Reason.
-        <br />2. <strong>Student Summary</strong> — Total Present, Total Absent, Total Sessions, individual <strong>Attendance %</strong>, and an <strong>OVERALL TOTAL</strong> row with total present percentage.
+      <p style="font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 12px;">
+        Each Excel file contains <strong>2 clean sheets</strong> where <strong>every student appears only once</strong>:
+        <br />1. <strong>Attendance Log</strong> — One row per student with each Date &amp; Session (Morning/Evening) as columns (`P`, `A (Reason)`, etc.), plus totals &amp; Attendance %.
+        <br />2. <strong>Student Summary</strong> — Total Present, Total Absent, Total Sessions, individual <strong>Attendance %</strong>, and an <strong>OVERALL TOTAL</strong> row.
       </p>
-      <div class="controls-row">
-        <button class="btn btn-primary" id="exportShareBtn">Share / Download Excel (.xlsx)</button>
-        <button class="btn btn-secondary" id="downloadOnlyBtn">Download Excel Only</button>
+
+      <div class="export-group-grid">
+        <div class="export-group-box">
+          <div class="export-group-title">All Groups Combined</div>
+          <div class="controls-row">
+            <button class="btn btn-primary btn-sm" onclick="exportExcel('ALL', true)">Share / Export</button>
+            <button class="btn btn-secondary btn-sm" onclick="exportExcel('ALL', false)">Download</button>
+          </div>
+        </div>
+        <div class="export-group-box">
+          <div class="export-group-title">Sub. Jr. Only</div>
+          <div class="controls-row">
+            <button class="btn btn-primary btn-sm" onclick="exportExcel('Sub. Jr.', true)">Share / Export</button>
+            <button class="btn btn-secondary btn-sm" onclick="exportExcel('Sub. Jr.', false)">Download</button>
+          </div>
+        </div>
+        <div class="export-group-box">
+          <div class="export-group-title">Junior Only</div>
+          <div class="controls-row">
+            <button class="btn btn-primary btn-sm" onclick="exportExcel('Junior', true)">Share / Export</button>
+            <button class="btn btn-secondary btn-sm" onclick="exportExcel('Junior', false)">Download</button>
+          </div>
+        </div>
+        <div class="export-group-box">
+          <div class="export-group-title">Youth Only</div>
+          <div class="controls-row">
+            <button class="btn btn-primary btn-sm" onclick="exportExcel('Youth', true)">Share / Export</button>
+            <button class="btn btn-secondary btn-sm" onclick="exportExcel('Youth', false)">Download</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -359,17 +385,17 @@
 
     <div class="card">
       <div class="card-header">
-        <div class="card-title">Recent Saved Logs Preview</div>
+        <div class="card-title">Student Attendance Summary Preview (1 Row Per Student)</div>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Date</th>
-              <th>Session</th>
               <th>Student</th>
-              <th>Status</th>
-              <th>Reason</th>
+              <th>Age Group</th>
+              <th>Present</th>
+              <th>Absent</th>
+              <th>Attendance %</th>
             </tr>
           </thead>
           <tbody id="previewTableBody"></tbody>
@@ -403,6 +429,7 @@
     projectId: "planner-2027-36c46"
   };
 
+  const AGE_GROUPS = ["Sub. Jr.", "Junior", "Youth"];
   const REASON_SUGGESTIONS = ["Sick", "Leave", "Camp", "Injury", "Exam", "Travel", "Personal"];
   const THEME_KEY = "coachdesk_theme";
   const STORAGE_KEY = "coachdesk_v3_data";
@@ -417,6 +444,15 @@
     students: [],   // { id, name, dob, weightClass, ageGroup }
     attendance: {}  // { "YYYY-MM-DD_Morning": { [studentId]: { status, reason } } }
   };
+
+  // Normalize legacy/free-text age groups to one of the 3 official groups
+  function normalizeGroup(val) {
+    const v = String(val || "").toLowerCase().trim();
+    if (v.includes("sub")) return "Sub. Jr.";
+    if (v.includes("jun")) return "Junior";
+    if (v.includes("youth")) return "Youth";
+    return "Sub. Jr.";
+  }
 
   // ---- Theme Mode ----
   const themeToggle = document.getElementById("themeToggle");
@@ -466,7 +502,7 @@
             name: s.name,
             dob: s.dob,
             weightClass: s.weightClass || "",
-            ageGroup: s.ageGroup || s.batch || ""
+            ageGroup: normalizeGroup(s.ageGroup || s.batch)
           }));
         }
         if (parsed.attendance && typeof parsed.attendance === "object") {
@@ -521,7 +557,12 @@
         if (!doc.exists) return;
         const data = doc.data();
         isApplyingRemote = true;
-        if (Array.isArray(data.students)) state.students = data.students;
+        if (Array.isArray(data.students)) {
+          state.students = data.students.map((s) => ({
+            ...s,
+            ageGroup: normalizeGroup(s.ageGroup || s.batch)
+          }));
+        }
         if (data.attendance && typeof data.attendance === "object") state.attendance = data.attendance;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         renderAll();
@@ -684,13 +725,13 @@
     if (rerender) renderAttendance();
   };
 
-  // ---- Students View ----
+  // ---- Students View (3 Separate Groups) ----
   document.getElementById("addStudentForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = document.getElementById("sName").value.trim();
     const dob = document.getElementById("sDob").value;
     const weightClass = document.getElementById("sWeight").value.trim();
-    const ageGroup = document.getElementById("sAgeGroup").value.trim();
+    const ageGroup = document.getElementById("sAgeGroup").value;
     if (!name || !dob) return;
 
     state.students.push({
@@ -703,7 +744,7 @@
     e.target.reset();
     await saveData();
     renderAll();
-    showToast("Student added");
+    showToast(`Added to ${ageGroup}`);
   });
 
   window.requestDeleteStudent = function (id, name) {
@@ -728,66 +769,104 @@
   });
 
   function renderStudents() {
-    const tbody = document.getElementById("studentsTableBody");
-    if (state.students.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" class="empty">No students added yet.</td></tr>`;
-      return;
-    }
-    tbody.innerHTML = state.students.map((s) => `
-      <tr>
-        <td><strong>${escapeHtml(s.name)}</strong></td>
-        <td>${escapeHtml(s.dob)}</td>
-        <td>${escapeHtml(s.weightClass || "-")}</td>
-        <td>${escapeHtml(s.ageGroup || "-")}</td>
-        <td style="text-align:right;">
-          <button class="btn btn-danger btn-sm" onclick="requestDeleteStudent('${s.id}', '${escapeHtml(s.name).replace(/'/g, "\\'")}')">Delete</button>
-        </td>
-      </tr>
-    `).join("");
+    const container = document.getElementById("groupedStudentsContainer");
+    container.innerHTML = AGE_GROUPS.map((group) => {
+      const members = state.students.filter((s) => normalizeGroup(s.ageGroup) === group);
+      const rowsHtml = members.length === 0
+        ? `<tr><td colspan="4" class="empty">No students in ${group} yet.</td></tr>`
+        : members.map((s) => `
+            <tr>
+              <td><strong>${escapeHtml(s.name)}</strong></td>
+              <td>${escapeHtml(s.dob)}</td>
+              <td>${escapeHtml(s.weightClass || "-")}</td>
+              <td style="text-align:right;">
+                <button class="btn btn-danger btn-sm" onclick="requestDeleteStudent('${s.id}', '${escapeHtml(s.name).replace(/'/g, "\\'")}')">Delete</button>
+              </td>
+            </tr>
+          `).join("");
+
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              ${group}
+              <span class="group-count">${members.length}</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="exportExcel('${group}', true)">Export ${group} Excel</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>DOB</th>
+                  <th>Weight Class</th>
+                  <th style="text-align:right;">Action</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }).join("");
   }
 
-  // ---- Preview & Two-Sheet Excel Export ----
-  function parseSessionKey(key) {
-    const parts = key.split("_");
-    return { date: parts[0], session: parts[1] || "Morning" };
+  // ---- Unique-Row Matrix Attendance Log & Summary Builders ----
+  function getSortedSessionKeys() {
+    return Object.keys(state.attendance).sort();
   }
 
-  function buildAttendanceRows() {
-    const studentMap = Object.fromEntries(state.students.map((s) => [s.id, s]));
-    const rows = [];
-    const keys = Object.keys(state.attendance).sort().reverse();
-    keys.forEach((key) => {
-      const { date, session } = parseSessionKey(key);
-      const day = state.attendance[key];
-      Object.keys(day).forEach((sid) => {
-        const st = studentMap[sid];
-        if (!st) return;
-        const entry = day[sid];
-        rows.push({
-          Date: date,
-          Session: session,
-          "Student Name": st.name,
-          "Date of Birth": st.dob,
-          "Weight Class": st.weightClass || "",
-          "Age Group": st.ageGroup || "",
-          Status: entry.status || "",
-          "Absence Reason": entry.reason || ""
-        });
+  function formatSessionHeader(key) {
+    const [date, session] = key.split("_");
+    return `${date} (${session || "Morning"})`;
+  }
+
+  function buildUniqueAttendanceLogRows(students) {
+    const keys = getSortedSessionKeys();
+    return students.map((s) => {
+      let present = 0;
+      let absent = 0;
+      const row = {
+        "Student Name": s.name,
+        "Age Group": normalizeGroup(s.ageGroup),
+        "Weight Class": s.weightClass || "",
+        "Date of Birth": s.dob
+      };
+
+      keys.forEach((k) => {
+        const entry = state.attendance[k] && state.attendance[k][s.id];
+        const header = formatSessionHeader(k);
+        if (!entry || !entry.status) {
+          row[header] = "-";
+        } else if (entry.status === "Present") {
+          present++;
+          row[header] = "P";
+        } else if (entry.status === "Absent") {
+          absent++;
+          row[header] = entry.reason ? `A (${entry.reason})` : "A";
+        }
       });
+
+      const total = present + absent;
+      row["Total Present"] = present;
+      row["Total Absent"] = absent;
+      row["Total Sessions"] = total;
+      row["Attendance %"] = total > 0 ? ((present / total) * 100).toFixed(1) + "%" : "0.0%";
+      return row;
     });
-    return rows;
   }
 
-  function buildSummaryRows() {
-    const keys = Object.keys(state.attendance);
+  function buildSummaryRows(students) {
+    const keys = getSortedSessionKeys();
     let grandPresent = 0;
     let grandAbsent = 0;
 
-    const rows = state.students.map((s) => {
+    const rows = students.map((s) => {
       let present = 0;
       let absent = 0;
       keys.forEach((k) => {
-        const entry = state.attendance[k][s.id];
+        const entry = state.attendance[k] && state.attendance[k][s.id];
         if (!entry) return;
         if (entry.status === "Present") present++;
         if (entry.status === "Absent") absent++;
@@ -798,9 +877,9 @@
       const pct = total > 0 ? ((present / total) * 100).toFixed(1) + "%" : "0.0%";
       return {
         "Student Name": s.name,
-        "Date of Birth": s.dob,
+        "Age Group": normalizeGroup(s.ageGroup),
         "Weight Class": s.weightClass || "",
-        "Age Group": s.ageGroup || "",
+        "Date of Birth": s.dob,
         "Total Present": present,
         "Total Absent": absent,
         "Total Sessions": total,
@@ -813,9 +892,9 @@
       const grandPct = grandTotal > 0 ? ((grandPresent / grandTotal) * 100).toFixed(1) + "%" : "0.0%";
       rows.push({
         "Student Name": "OVERALL TOTAL",
-        "Date of Birth": "",
-        "Weight Class": "",
         "Age Group": "",
+        "Weight Class": "",
+        "Date of Birth": "",
         "Total Present": grandPresent,
         "Total Absent": grandAbsent,
         "Total Sessions": grandTotal,
@@ -828,29 +907,32 @@
 
   function renderPreview() {
     const tbody = document.getElementById("previewTableBody");
-    const rows = buildAttendanceRows().slice(0, 25);
+    const rows = buildSummaryRows(state.students);
     if (rows.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" class="empty">No attendance logs recorded yet.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" class="empty">No students recorded yet.</td></tr>`;
       return;
     }
-    tbody.innerHTML = rows.map((r) => `
-      <tr>
-        <td>${escapeHtml(r.Date)}</td>
-        <td>${escapeHtml(r.Session)}</td>
-        <td>${escapeHtml(r["Student Name"])}</td>
-        <td style="color:${r.Status === "Present" ? "var(--success)" : "var(--danger)"}; font-weight:600;">${escapeHtml(r.Status)}</td>
-        <td>${escapeHtml(r["Absence Reason"] || "-")}</td>
-      </tr>
-    `).join("");
+    tbody.innerHTML = rows.map((r) => {
+      const isTotal = r["Student Name"] === "OVERALL TOTAL";
+      return `
+        <tr style="${isTotal ? "font-weight:700; background: var(--bg);" : ""}">
+          <td>${escapeHtml(r["Student Name"])}</td>
+          <td>${escapeHtml(r["Age Group"] || "-")}</td>
+          <td style="color: var(--success);">${r["Total Present"]}</td>
+          <td style="color: var(--danger);">${r["Total Absent"]}</td>
+          <td style="color: var(--primary); font-weight:700;">${escapeHtml(r["Attendance %"])}</td>
+        </tr>
+      `;
+    }).join("");
   }
 
-  function generateWorkbookBlob() {
+  function generateWorkbookBlob(students) {
     const wb = XLSX.utils.book_new();
-    const logRows = buildAttendanceRows();
-    const sumRows = buildSummaryRows();
+    const logRows = buildUniqueAttendanceLogRows(students);
+    const sumRows = buildSummaryRows(students);
 
-    const wsLog = XLSX.utils.json_to_sheet(logRows.length ? logRows : [{ Info: "No attendance logs yet" }]);
-    const wsSum = XLSX.utils.json_to_sheet(sumRows.length ? sumRows : [{ Info: "No students yet" }]);
+    const wsLog = XLSX.utils.json_to_sheet(logRows.length ? logRows : [{ Info: "No students in this group" }]);
+    const wsSum = XLSX.utils.json_to_sheet(sumRows.length ? sumRows : [{ Info: "No students in this group" }]);
 
     XLSX.utils.book_append_sheet(wb, wsLog, "Attendance Log");
     XLSX.utils.book_append_sheet(wb, wsSum, "Student Summary");
@@ -870,44 +952,36 @@
     URL.revokeObjectURL(url);
   }
 
-  document.getElementById("downloadOnlyBtn").addEventListener("click", () => {
+  window.exportExcel = async function (group, tryShare) {
     if (typeof XLSX === "undefined") {
       showToast("Excel library failed to load.");
       return;
     }
-    const filename = `CoachDesk_Attendance_${todayISO()}.xlsx`;
-    downloadBlob(generateWorkbookBlob(), filename);
-    showToast("Downloaded " + filename);
-  });
+    const filteredStudents = group === "ALL"
+      ? state.students
+      : state.students.filter((s) => normalizeGroup(s.ageGroup) === group);
 
-  document.getElementById("exportShareBtn").addEventListener("click", async () => {
-    if (typeof XLSX === "undefined") {
-      showToast("Excel library failed to load.");
-      return;
-    }
-    const filename = `CoachDesk_Attendance_${todayISO()}.xlsx`;
-    const blob = generateWorkbookBlob();
+    const safeName = group === "ALL" ? "All_Groups" : group.replace(/[^a-zA-Z0-9]+/g, "_");
+    const filename = `CoachDesk_${safeName}_${todayISO()}.xlsx`;
+    const blob = generateWorkbookBlob(filteredStudents);
     const file = new File([blob], filename, { type: blob.type });
 
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    if (tryShare && navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
         await navigator.share({
-          title: "CoachDesk Attendance Export",
-          text: "Attendance Log & Student Summary Excel file",
+          title: `CoachDesk — ${group === "ALL" ? "All Groups" : group} Attendance`,
+          text: `Attendance report for ${group === "ALL" ? "all groups" : group}`,
           files: [file]
         });
         showToast("Shared successfully");
+        return;
       } catch (err) {
-        if (err.name !== "AbortError") {
-          downloadBlob(blob, filename);
-          showToast("Downloaded instead");
-        }
+        if (err.name === "AbortError") return;
       }
-    } else {
-      downloadBlob(blob, filename);
-      showToast("Downloaded " + filename);
     }
-  });
+    downloadBlob(blob, filename);
+    showToast("Downloaded " + filename);
+  };
 
   // ---- JSON Backup & Restore ----
   document.getElementById("backupJsonBtn").addEventListener("click", () => {
@@ -929,7 +1003,13 @@
       try {
         const parsed = JSON.parse(reader.result);
         if (Array.isArray(parsed.students) && parsed.attendance && typeof parsed.attendance === "object") {
-          state = parsed;
+          state = {
+            students: parsed.students.map((s) => ({
+              ...s,
+              ageGroup: normalizeGroup(s.ageGroup || s.batch)
+            })),
+            attendance: parsed.attendance
+          };
           await saveData();
           renderAll();
           showToast("Backup restored");
